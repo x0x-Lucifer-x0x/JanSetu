@@ -12,7 +12,7 @@
 
 ---
 
-<!-- [SCREENSHOT HINT: Full-width screenshot of the citizen portal — navy header with JanSetu branding, 4 nav tabs visible, and the complaint form with step numbers. Take at 1280px browser width. This is your hero image.] -->
+
 ![JanSetu Citizen Portal](screenshots/citizen-portal.png)
 
 ---
@@ -121,11 +121,9 @@ Each transition is logged in `lifecycle_logs` with timestamp, note, and actor (s
 | 🟡 Medium | 3 days | Garbage not collected, broken streetlight |
 | 🟢 Low | 7 days | Minor crack, overgrown park, bench repair |
 
-Breaches are auto-detected and escalated on cron or manual trigger.
 
 ---
 
-<!-- [SCREENSHOT HINT: Track Status tab for a complaint that's been through the AI pipeline. Scroll to show both the blue "🤖 AI Verification Results" panel (AI category, confidence %, severity, AI summary text) AND the lifecycle timeline dots below it — all in one frame. This is the most technically impressive view in the project.] -->
 ![AI Triage Results + Lifecycle](screenshots/ai-triage-and-lifecycle.png)
 
 ---
