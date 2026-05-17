@@ -1,0 +1,9 @@
+env/
+__pycache__/
+*.pyc
+uploads/
+logs/
+.env
+*.db
+.vscode/
+**/.env

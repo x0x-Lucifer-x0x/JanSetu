@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>JanSetu — Surat Municipal Corporation</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0d3060;--blue:#1a5fa8;--blue-lt:#2a78d4;
+  --accent:#e05c1a;--gold:#d4920a;
+  --green:#176b3e;--red:#b83228;
+  --bg:#f2f5f9;--card:#fff;--border:#cdd5e0;
+  --text:#1a2535;--muted:#56677a;--input-bg:#f7f9fc;
+  --shadow:0 2px 10px rgba(13,48,96,.09);
+}
+body{font-family:'Noto Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+.gov-strip{background:#06234a;color:#fff;font-size:12px;padding:5px 24px;display:flex;align-items:center;gap:10px;letter-spacing:.03em}
+.gov-strip span{opacity:.7}
+header{background:linear-gradient(135deg,var(--blue) 0%,var(--navy) 100%);padding:18px 24px;display:flex;align-items:center;gap:16px;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.logo-emblem{width:54px;height:54px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:3px solid var(--gold)}
+.header-text h1{font-family:'Noto Serif',serif;font-size:21px;color:#fff}
+.header-text p{font-size:11px;color:rgba(255,255,255,.68);margin-top:2px;letter-spacing:.04em}
+.header-right{margin-left:auto;text-align:right;color:rgba(255,255,255,.75);font-size:12px;line-height:1.7}
+.header-right strong{color:#fff;font-size:14px}
+
+nav{background:var(--blue);display:flex;gap:2px;padding:0 20px;overflow-x:auto}
+nav button{background:none;border:none;color:rgba(255,255,255,.7);font-size:13px;font-family:inherit;padding:10px 16px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;transition:all .15s}
+nav button:hover{color:#fff}
+nav button.active{color:#fff;border-bottom-color:var(--accent);font-weight:600}
+
+.page{max-width:880px;margin:24px auto;padding:0 14px 48px}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.breadcrumb{font-size:12px;color:var(--muted);margin-bottom:16px}
+.breadcrumb span{color:var(--blue-lt)}
+
+.stepper{display:flex;align-items:center;margin-bottom:24px}
+.step{display:flex;align-items:center;gap:7px;flex:1}
+.step-circle{width:28px;height:28px;border-radius:50%;background:var(--border);color:var(--muted);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.step.active .step-circle{background:var(--blue);color:#fff}
+.step.done .step-circle{background:var(--green);color:#fff}
+.step-label{font-size:12px;color:var(--muted);font-weight:500}
+.step.active .step-label{color:var(--blue);font-weight:600}
+.step.done .step-label{color:var(--green)}
+.step-line{flex:1;height:2px;background:var(--border);margin:0 5px;max-width:56px}
+.step-line.done{background:var(--green)}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow);margin-bottom:18px;overflow:hidden}
+.card-header{background:var(--navy);padding:11px 18px;display:flex;align-items:center;gap:10px}
+.card-header h2{font-family:'Noto Serif',serif;font-size:14px;color:#fff;font-weight:600}
+.badge{margin-left:auto;background:var(--accent);color:#fff;font-size:10px;padding:2px 7px;border-radius:3px;font-weight:600;letter-spacing:.03em}
+.card-body{padding:18px}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+label{font-size:11px;font-weight:600;color:var(--navy);letter-spacing:.04em;text-transform:uppercase}
+label .req{color:var(--red);margin-left:2px}
+input[type=text],input[type=tel],input[type=email],select,textarea{background:var(--input-bg);border:1px solid var(--border);border-radius:4px;padding:8px 11px;font-size:13px;font-family:'Noto Sans',sans-serif;color:var(--text);transition:border-color .15s,box-shadow .15s;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--blue-lt);box-shadow:0 0 0 3px rgba(42,120,212,.11)}
+textarea{resize:vertical;min-height:80px}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%2356677a' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:32px}
+input[readonly]{background:#eef1f6;color:var(--muted)}
+
+.severity-group{display:flex;gap:8px;flex-wrap:wrap}
+.severity-pill input[type=radio]{display:none}
+.severity-pill label{cursor:pointer;padding:5px 12px;border-radius:3px;border:2px solid var(--border);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);transition:all .15s;user-select:none}
+.sev-critical label{color:#b83228}.sev-critical input:checked+label{background:#fdf0ee;border-color:#b83228}
+.sev-high label{color:#c4600e}.sev-high input:checked+label{background:#fef3ea;border-color:#c4600e}
+.sev-medium label{color:#9a7608}.sev-medium input:checked+label{background:#fefae6;border-color:#9a7608}
+.sev-low label{color:#176b3e}.sev-low input:checked+label{background:#ecf8f2;border-color:#176b3e}
+
+.gps-row{display:flex;gap:8px;align-items:flex-end}
+.gps-row input{flex:1}
+.btn-gps{background:var(--blue);color:#fff;border:none;border-radius:4px;padding:8px 12px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px;transition:background .15s;font-family:inherit}
+.btn-gps:hover{background:var(--blue-lt)}
+.gps-status{font-size:11px;margin-top:4px}
+.gps-status.ok{color:var(--green)}.gps-status.err{color:var(--red)}
+
+.photo-section{display:flex;flex-direction:column;gap:10px}
+.photo-buttons{display:flex;gap:8px;flex-wrap:wrap}
+.btn-photo{background:#fff;border:2px solid var(--border);border-radius:4px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--text);transition:all .15s;font-family:inherit}
+.btn-photo:hover{border-color:var(--blue-lt);color:var(--blue)}
+.btn-photo:disabled{opacity:.4;cursor:not-allowed}
+#preview-container{display:flex;gap:8px;flex-wrap:wrap}
+.preview-item{position:relative;width:80px;height:80px}
+.preview-item img{width:100%;height:100%;object-fit:cover;border-radius:4px;border:1px solid var(--border)}
+.remove-btn{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;font-family:inherit}
+.photo-count{font-size:11px;color:var(--muted)}
+
+.voice-row{display:flex;gap:8px;align-items:center}
+.btn-record{background:#fff;border:2px solid var(--border);border-radius:4px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;color:var(--text);transition:all .15s;font-family:inherit}
+.btn-record:hover{border-color:var(--red);color:var(--red)}
+.btn-record.recording{background:#fdf0ee;border-color:var(--red);color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+
+.declaration{background:#eef4ff;border:1px solid #b8ccee;border-radius:4px;padding:12px 14px;font-size:12px;color:var(--muted);line-height:1.6}
+.declaration-check{display:flex;gap:8px;align-items:flex-start}
+.declaration-check input{margin-top:3px;accent-color:var(--blue)}
+
+.form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+.btn-primary{background:var(--blue);color:#fff;border:none;padding:10px 26px;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s;display:flex;align-items:center;gap:7px}
+.btn-primary:hover{background:var(--blue-lt)}
+.btn-primary:disabled{background:var(--border);cursor:not-allowed}
+.btn-secondary{background:#fff;color:var(--text);border:1px solid var(--border);padding:10px 18px;border-radius:4px;font-size:13px;cursor:pointer;font-family:inherit}
+.btn-secondary:hover{border-color:var(--navy)}
+.spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+#success-panel{display:none;background:var(--card);border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow);padding:40px 28px;text-align:center}
+.success-icon{width:60px;height:60px;background:#ecf8f2;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:28px}
+#success-panel h2{font-family:'Noto Serif',serif;font-size:20px;color:var(--navy);margin-bottom:8px}
+#success-panel p{font-size:13px;color:var(--muted);line-height:1.7}
+.complaint-id-box{display:inline-block;background:var(--navy);color:#fff;font-size:17px;font-weight:700;letter-spacing:.12em;padding:9px 26px;border-radius:4px;margin:16px 0 8px}
+.sla-badge{display:inline-flex;align-items:center;gap:5px;background:#fef3ea;border:1px solid #f0bb88;border-radius:4px;padding:5px 12px;font-size:12px;color:#7a3c08;margin-top:6px}
+
+.info-box{background:#fffbef;border:1px solid #e8d870;border-left:4px solid var(--gold);border-radius:4px;padding:12px 14px;font-size:12px;color:#52430a;line-height:1.7;margin-bottom:14px}
+.info-box strong{display:block;margin-bottom:3px;color:#342c04}
+
+/* TRACK TAB */
+.track-search{display:flex;gap:8px;margin-bottom:14px}
+.track-search input{flex:1;padding:10px 14px;border:1px solid var(--border);border-radius:4px;font-size:14px;font-family:inherit;outline:none;transition:border-color .15s}
+.track-search input:focus{border-color:var(--blue-lt)}
+.track-search button{background:var(--blue);color:#fff;border:none;padding:10px 20px;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.timeline{display:flex;flex-direction:column;gap:0}
+.timeline-item{display:flex;gap:12px;padding:10px 0;position:relative}
+.timeline-item:not(:last-child)::before{content:'';position:absolute;left:14px;top:32px;bottom:0;width:2px;background:var(--border)}
+.tl-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;border:2px solid var(--border);background:#fff;z-index:1}
+.tl-dot.done{background:var(--green);border-color:var(--green);color:#fff;font-size:12px}
+.tl-dot.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.tl-body h4{font-size:13px;font-weight:600;color:var(--text)}
+.tl-body p{font-size:12px;color:var(--muted);margin-top:2px}
+.status-badge{display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+.status-submitted{background:#e8f0fc;color:#1a4b8c}
+.status-verified{background:#e8f3fd;color:#136a9e}
+.status-classified{background:#e8f7f0;color:#156b42}
+.status-assigned{background:#f0ebe8;color:#7a3c08}
+.status-in_progress{background:#fff3e0;color:#8a4d00}
+.status-resolved{background:#e8f7f0;color:#156b42}
+.status-closed{background:#f0f0f0;color:#444}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;margin-top:12px}
+.detail-item label{font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);letter-spacing:.04em}
+.detail-item p{font-size:13px;color:var(--text);margin-top:2px}
+
+/* DASHBOARD TAB */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:16px;box-shadow:var(--shadow);text-align:center}
+.stat-card .num{font-family:'Noto Serif',serif;font-size:28px;font-weight:700;color:var(--navy)}
+.stat-card .lbl{font-size:11px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.04em}
+.stat-card .chg{font-size:11px;margin-top:5px}
+.chg.up{color:var(--green)}.chg.dn{color:var(--red)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.chart-title{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.bar-chart{display:flex;flex-direction:column;gap:8px}
+.bar-row{display:flex;align-items:center;gap:8px}
+.bar-label{font-size:12px;color:var(--text);width:130px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{flex:1;height:14px;background:#eef1f6;border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width .6s ease}
+.bar-val{font-size:11px;color:var(--muted);width:30px;text-align:right;flex-shrink:0}
+.recent-table{width:100%;border-collapse:collapse;font-size:12px}
+.recent-table th{text-align:left;padding:7px 10px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:#f7f9fc;border-bottom:1px solid var(--border)}
+.recent-table td{padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+.recent-table tr:last-child td{border-bottom:none}
+.sev-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:middle}
+.sev-dot.critical{background:#b83228}.sev-dot.high{background:#c4600e}.sev-dot.medium{background:#9a7608}.sev-dot.low{background:#176b3e}
+.notice-list{display:flex;flex-direction:column;gap:8px}
+.notice-item{background:#fffbef;border:1px solid #e8d870;border-left:4px solid var(--gold);border-radius:4px;padding:10px 14px}
+.notice-item h4{font-size:13px;font-weight:600;color:var(--navy)}
+.notice-item p{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.6}
+.notice-item .notice-meta{font-size:11px;color:var(--gold);margin-top:5px;font-weight:600}
+
+/* HELP TAB */
+.help-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.help-card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:18px;box-shadow:var(--shadow)}
+.help-card h3{font-family:'Noto Serif',serif;font-size:15px;color:var(--navy);margin-bottom:10px}
+.help-card p,.help-card li{font-size:13px;color:var(--muted);line-height:1.7}
+.help-card ul{padding-left:18px}
+.help-card li{margin-bottom:4px}
+.contact-row{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.contact-item{display:flex;align-items:center;gap:10px;background:#f2f5f9;border-radius:4px;padding:9px 12px}
+.ci-icon{font-size:18px;flex-shrink:0}
+.ci-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.ci-val{font-size:13px;font-weight:600;color:var(--navy)}
+.faq-list{display:flex;flex-direction:column}
+.faq-item{border-bottom:1px solid var(--border)}
+.faq-item:last-child{border-bottom:none}
+.faq-q{width:100%;background:none;border:none;text-align:left;padding:12px 0;font-size:13px;font-weight:600;color:var(--text);cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-family:inherit;gap:10px}
+.faq-arrow{font-size:11px;color:var(--muted);transition:transform .2s;flex-shrink:0}
+.faq-q.open .faq-arrow{transform:rotate(180deg)}
+.faq-a{font-size:13px;color:var(--muted);line-height:1.7;padding-bottom:12px;display:none}
+.faq-a.open{display:block}
+
+#toast{position:fixed;bottom:22px;right:22px;background:var(--navy);color:#fff;padding:11px 18px;border-radius:5px;font-size:13px;box-shadow:0 4px 18px rgba(0,0,0,.18);transform:translateY(70px);opacity:0;transition:all .3s;z-index:999;max-width:300px}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.error{background:var(--red)}
+#toast.success{background:var(--green)}
+
+footer{background:var(--navy);color:rgba(255,255,255,.5);text-align:center;font-size:12px;padding:14px;letter-spacing:.03em}
+footer a{color:rgba(255,255,255,.65);text-decoration:none}
+
+@media(max-width:600px){
+  .form-grid,.two-col,.stats-row,.help-grid,.detail-grid{grid-template-columns:1fr}
+  .form-group.full{grid-column:1}
+  .header-right{display:none}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .step-label{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="gov-strip">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#fff" stroke-width="1.5"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10A15.3 15.3 0 0 1 12 2z" stroke="#fff" stroke-width="1.5"/><path d="M2 12h20" stroke="#fff" stroke-width="1.5"/></svg>
+  <span>Government of Gujarat — Smart City Mission</span>
+  <span style="margin-left:auto">Helpline: <strong style="color:#fff;opacity:1">155303</strong> &nbsp;|&nbsp; SMS: <strong style="color:#fff;opacity:1">JANSETU to 56677</strong></span>
+</div>
+
+<header>
+  <div class="logo-emblem">
+    <svg viewBox="0 0 32 32" fill="none">
+      <path d="M16 2L2 11v18h28V11L16 2z" fill="#1a5fa8" stroke="#d4920a" stroke-width="1.5"/>
+      <rect x="11" y="17" width="10" height="12" fill="#fff" rx="1"/>
+      <rect x="8" y="11" width="16" height="6" fill="#fff" rx="1" opacity=".85"/>
+      <circle cx="16" cy="8" r="2.2" fill="#d4920a"/>
+    </svg>
+  </div>
+  <div class="header-text">
+    <h1>JanSetu</h1>
+    <p>CIVIC GRIEVANCE MANAGEMENT PORTAL &nbsp;|&nbsp; SURAT MUNICIPAL CORPORATION</p>
+  </div>
+  <div class="header-right">
+    <strong>Surat Municipal Corporation</strong><br>
+    Muglisara, Surat — Gujarat 395003<br>
+    <span id="live-time"></span>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="switchTab('submit',this)">📋 Submit Complaint</button>
+  <button onclick="switchTab('track',this)">🔍 Track Status</button>
+  <button onclick="switchTab('dashboard',this)">📊 Public Dashboard</button>
+  <button onclick="switchTab('help',this)">📞 Help &amp; FAQ</button>
+</nav>
+
+<div class="page">
+
+<!-- ══════════════════════════════════════════════════════
+     TAB 1 — SUBMIT
+══════════════════════════════════════════════════════ -->
+<div class="tab-content active" id="tab-submit">
+  <div class="breadcrumb">Home › <span>Submit Civic Complaint</span></div>
+
+  <div class="stepper">
+    <div class="step active" id="step-1"><div class="step-circle">1</div><div class="step-label">Your Details</div></div>
+    <div class="step-line" id="line-1"></div>
+    <div class="step" id="step-2"><div class="step-circle">2</div><div class="step-label">Complaint Info</div></div>
+    <div class="step-line" id="line-2"></div>
+    <div class="step" id="step-3"><div class="step-circle">3</div><div class="step-label">Evidence</div></div>
+    <div class="step-line" id="line-3"></div>
+    <div class="step" id="step-4"><div class="step-circle">4</div><div class="step-label">Submit</div></div>
+  </div>
+
+  <div class="info-box">
+    <strong>📌 Before you begin</strong>
+    Fill all required fields marked <span style="color:var(--red)">*</span>. Complaints with photo evidence are processed <strong>2× faster</strong>.
+    You will receive an SMS acknowledgement with your Complaint ID immediately after submission.
+  </div>
+
+  <form id="complaint-form" novalidate>
+
+    <!-- CITIZEN DETAILS -->
+    <div class="card">
+      <div class="card-header"><h2>1. Citizen Details</h2><span class="badge">PERSONAL INFO</span></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Full Name <span class="req">*</span></label>
+            <input type="text" id="name" placeholder="As per Aadhaar / Photo ID" required/>
+          </div>
+          <div class="form-group">
+            <label>Mobile Number <span class="req">*</span></label>
+            <input type="tel" id="mobile" placeholder="+91 XXXXX XXXXX" maxlength="13" required/>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="Optional — for email updates"/>
+          </div>
+          <div class="form-group">
+            <label>Zone / Ward <span class="req">*</span></label>
+            <select id="ward" required>
+              <option value="">-- Select Zone / Ward --</option>
+              <optgroup label="Central Zone">
+                <option>Central Zone — Nanpura</option>
+                <option>Central Zone — Chowk Bazar</option>
+                <option>Central Zone — Sagrampura</option>
+                <option>Central Zone — Rander Road</option>
+              </optgroup>
+              <optgroup label="East Zone">
+                <option>East Zone — Kapodra</option>
+                <option>East Zone — Katargam</option>
+                <option>East Zone — Limbayat</option>
+                <option>East Zone — Pandesara</option>
+              </optgroup>
+              <optgroup label="West Zone">
+                <option>West Zone — Vesu</option>
+                <option>West Zone — Pal</option>
+                <option>West Zone — Adajan</option>
+                <option>West Zone — Bhatar</option>
+                <option>West Zone — City Light</option>
+              </optgroup>
+              <optgroup label="North Zone">
+                <option>North Zone — Varachha</option>
+                <option>North Zone — Kamrej</option>
+                <option>North Zone — Sachin</option>
+              </optgroup>
+              <optgroup label="South Zone">
+                <option>South Zone — Udhna</option>
+                <option>South Zone — Sarthana</option>
+                <option>South Zone — Althan</option>
+                <option>South Zone — Bamroli</option>
+              </optgroup>
+              <optgroup label="South-West Zone">
+                <option>South-West Zone — Dumas Road</option>
+                <option>South-West Zone — Jahangirpura</option>
+                <option>South-West Zone — Piplod</option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPLAINT DETAILS -->
+    <div class="card">
+      <div class="card-header"><h2>2. Complaint Details</h2><span class="badge">GRIEVANCE INFO</span></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Category <span class="req">*</span></label>
+            <select id="category" required onchange="updateDepartment()">
+              <option value="">-- Select Category --</option>
+              <option value="roads">Roads &amp; Footpaths</option>
+              <option value="water">Water Supply</option>
+              <option value="sanitation">Sanitation &amp; Solid Waste</option>
+              <option value="electricity">Street Lighting &amp; Electricity</option>
+              <option value="safety">Public Safety &amp; Encroachment</option>
+              <option value="drainage">Drainage &amp; Stormwater</option>
+              <option value="parks">Parks &amp; Gardens</option>
+              <option value="building">Illegal Construction</option>
+              <option value="health">Public Health &amp; Mosquito</option>
+              <option value="transport">City Bus &amp; Transport</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Assigned Department</label>
+            <input type="text" id="department" readonly placeholder="Auto-assigned on category select"/>
+          </div>
+          <div class="form-group full">
+            <label>Complaint Title <span class="req">*</span></label>
+            <input type="text" id="title" placeholder="One-line summary of the issue" required/>
+          </div>
+          <div class="form-group full">
+            <label>Detailed Description <span class="req">*</span></label>
+            <textarea id="description" placeholder="Describe the issue — when it started, how severe, who is affected..." required></textarea>
+            <div style="text-align:right;font-size:11px;color:var(--muted);margin-top:2px"><span id="char-count">0</span> / 500</div>
+          </div>
+          <div class="form-group full">
+            <label>Severity Level <span class="req">*</span></label>
+            <div class="severity-group">
+              <span class="severity-pill sev-critical"><input type="radio" name="severity" id="sev-critical" value="critical"/><label for="sev-critical">🔴 Critical</label></span>
+              <span class="severity-pill sev-high"><input type="radio" name="severity" id="sev-high" value="high"/><label for="sev-high">🟠 High</label></span>
+              <span class="severity-pill sev-medium"><input type="radio" name="severity" id="sev-medium" value="medium" checked/><label for="sev-medium">🟡 Medium</label></span>
+              <span class="severity-pill sev-low"><input type="radio" name="severity" id="sev-low" value="low"/><label for="sev-low">🟢 Low</label></span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:5px">⏱ Estimated SLA: <strong id="sla-text">3 days (Medium)</strong></div>
+          </div>
+          <div class="form-group full">
+            <label>Location Name <span class="req">*</span></label>
+            <input type="text" id="location-name" placeholder="e.g. Canal Road Vesu, Adajan Patiya, Lal Darwaja Market..." required/>
+          </div>
+          <div class="form-group full">
+            <label>Full Address / Landmark <span class="req">*</span></label>
+            <input type="text" id="address" placeholder="Plot no., building, street, locality, nearby landmark..." required/>
+          </div>
+          <div class="form-group full">
+            <label>GPS Coordinates <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted);font-size:11px">(tap Detect for auto-fill)</span></label>
+            <div class="gps-row">
+              <input type="text" id="gps-lat" placeholder="Latitude" readonly/>
+              <input type="text" id="gps-lng" placeholder="Longitude" readonly/>
+              <button type="button" class="btn-gps" onclick="getGPS()">📍 Detect My Location</button>
+            </div>
+            <div class="gps-status" id="gps-status"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EVIDENCE -->
+    <div class="card">
+      <div class="card-header"><h2>3. Evidence</h2><span class="badge">OPTIONAL BUT RECOMMENDED</span></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Photos — add one at a time from gallery or camera (max 3)</label>
+            <input type="file" id="photo-folder" accept="image/*" style="display:none" onchange="addPhoto(this)"/>
+            <input type="file" id="photo-camera" accept="image/*" capture="environment" style="display:none" onchange="addPhoto(this)"/>
+            <div class="photo-section">
+              <div class="photo-buttons">
+                <button type="button" class="btn-photo" id="btn-folder" onclick="document.getElementById('photo-folder').click()">🖼️ Add from Gallery</button>
+                <button type="button" class="btn-photo" id="btn-camera" onclick="document.getElementById('photo-camera').click()">📷 Take Photo</button>
+              </div>
+              <div id="preview-container"></div>
+              <div class="photo-count" id="photo-count">0 / 3 photos added</div>
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:3px">AI verifies uploaded images match the complaint description.</div>
+          </div>
+          <div class="form-group full">
+            <label>Voice Note (optional, max 60s)</label>
+            <div class="voice-row">
+              <button type="button" class="btn-record" id="record-btn" onclick="toggleRecording()">🎙️ <span id="record-label">Start Recording</span></button>
+              <span id="voice-timer" style="font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums"></span>
+              <span id="voice-status" style="font-size:12px;color:var(--muted)"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBMIT -->
+    <div class="card">
+      <div class="card-header"><h2>4. Declaration &amp; Submit</h2><span class="badge">FINAL STEP</span></div>
+      <div class="card-body">
+        <div class="declaration" style="margin-bottom:14px">
+          <div class="declaration-check">
+            <input type="checkbox" id="declare" required/>
+            <label for="declare" style="text-transform:none;font-weight:400;letter-spacing:0;font-size:12px;color:var(--muted)">
+              I hereby declare that the information provided above is true and correct to the best of my knowledge.
+              I understand that filing a false or frivolous complaint is liable for action under the Surat Municipal Corporation by-laws and the Gujarat Municipalities Act, 1963.
+              I consent to SMC processing my personal data solely for the purpose of grievance resolution.
+            </label>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" onclick="resetForm()">Clear Form</button>
+          <button type="submit" class="btn-primary" id="submit-btn">
+            <span class="spinner" id="spinner"></span>
+            <span id="submit-label">Submit Complaint</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </form>
+
+  <!-- SUCCESS PANEL — inside tab-submit, replaces the form -->
+  <div id="success-panel">
+    <div class="success-icon">✅</div>
+    <h2>Complaint Submitted Successfully</h2>
+    <p>Your complaint has been registered with Surat Municipal Corporation.<br>Please save your Complaint ID for tracking.</p>
+    <div class="complaint-id-box" id="complaint-id-display">—</div><br>
+    <div class="sla-badge" id="sla-display">⏱ Expected resolution: —</div>
+    <p style="margin-top:18px;font-size:13px;color:var(--muted)">
+      An SMS acknowledgement will be sent to your registered mobile once processed.<br>
+      Use the <strong>Track Status</strong> tab to follow up on your complaint.
+    </p>
+    <div style="display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap">
+      <button class="btn-primary" onclick="goTrack()" style="display:inline-flex">
+        🔍 Track This Complaint
+      </button>
+      <button class="btn-secondary" onclick="resetAll()">
+        📋 Submit Another Complaint
+      </button>
+    </div>
+  </div>
+  <!-- END SUCCESS PANEL -->
+
+</div>
+<!-- END TAB 1 -->
+
+<!-- ══════════════════════════════════════════════════════
+     TAB 2 — TRACK STATUS
+══════════════════════════════════════════════════════ -->
+<div class="tab-content" id="tab-track">
+  <div class="breadcrumb">Home › <span>Track Complaint Status</span></div>
+  <div class="info-box">
+    <strong>🔍 Track your complaint</strong>
+    Enter your Complaint ID (e.g. SMC-2026-000001) received via SMS after submission.
+    Recently submitted complaints from this session are shown as quick links below.
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Complaint Lookup</h2></div>
+    <div class="card-body">
+      <div class="track-search">
+        <input type="text" id="track-input" placeholder="Enter Complaint ID — SMC-2026-XXXXXX" onkeydown="if(event.key==='Enter')trackComplaint()"/>
+        <button onclick="trackComplaint()">Search</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:14px" id="recent-ids-hint"></div>
+      <div id="track-result"></div>
+      <div id="track-empty" style="display:none;text-align:center;padding:36px 0;color:var(--muted);font-size:13px">
+        ❌ No complaint found with that ID. Please check the ID and try again, or call <strong>155303</strong>.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     TAB 3 — PUBLIC DASHBOARD
+══════════════════════════════════════════════════════ -->
+<div class="tab-content" id="tab-dashboard">
+  <div class="breadcrumb">Home › <span>Public Dashboard</span></div>
+  <div class="info-box">
+    <strong>📊 Surat Municipal Corporation — Live Grievance Statistics</strong>
+    Showing complaints across all 6 zones of Surat city. Data updates in real time from the JanSetu database.
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="num" id="stat-total">1,847</div><div class="lbl">Total Complaints</div><div class="chg up">↑ +47 this week</div></div>
+    <div class="stat-card"><div class="num" id="stat-resolved">1,392</div><div class="lbl">Resolved</div><div class="chg up">↑ 75% rate</div></div>
+    <div class="stat-card"><div class="num" id="stat-pending">318</div><div class="lbl">In Progress</div><div class="chg dn">↓ from 401 last week</div></div>
+    <div class="stat-card"><div class="num" id="stat-sla">87%</div><div class="lbl">SLA Compliance</div><div class="chg up">↑ This Month</div></div>
+  </div>
+
+  <div class="two-col">
+    <div class="card"><div class="card-body">
+      <div class="chart-title">Complaints by Category</div>
+      <div class="bar-chart" id="bar-category"></div>
+    </div></div>
+    <div class="card"><div class="card-body">
+      <div class="chart-title">Complaints by Zone</div>
+      <div class="bar-chart" id="bar-zone"></div>
+    </div></div>
+  </div>
+
+  <div class="two-col">
+    <div class="card"><div class="card-body">
+      <div class="chart-title">Severity Breakdown</div>
+      <div class="bar-chart" id="bar-severity"></div>
+    </div></div>
+    <div class="card"><div class="card-body">
+      <div class="chart-title">Status Pipeline</div>
+      <div class="bar-chart" id="bar-status"></div>
+    </div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px"><div class="card-body">
+    <div class="chart-title">Recent Complaints (Last 10)</div>
+    <div style="overflow-x:auto">
+      <table class="recent-table">
+        <thead><tr><th>ID</th><th>Category</th><th>Location</th><th>Severity</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody id="recent-tbody"></tbody>
+      </table>
+    </div>
+  </div></div>
+
+  <div class="card"><div class="card-body">
+    <div class="chart-title">SMC Public Notices &amp; Announcements</div>
+    <div class="notice-list">
+      <div class="notice-item">
+        <h4>🚰 Water Supply Shutdown — Vesu &amp; City Light Area</h4>
+        <p>Scheduled maintenance of the main Tapi pipeline near Dumas Road. Water supply will be suspended from 10:00 AM to 5:00 PM on working days this week. Citizens are advised to store water in advance.</p>
+        <div class="notice-meta">📅 Issued: SMC Water Works Department — 12 Jun 2025</div>
+      </div>
+      <div class="notice-item">
+        <h4>🚧 Road Repair — Athwa Gate to Nanpura Ring Road Stretch</h4>
+        <p>PWD has commenced road-widening and resurfacing work on the Athwa–Nanpura stretch. Citizens are requested to use alternate routes via Adajan Road and Ring Road. Expected completion: 45 working days.</p>
+        <div class="notice-meta">📅 Issued: PWD Surat — 8 Jun 2025</div>
+      </div>
+      <div class="notice-item">
+        <h4>🦟 Anti-Mosquito Drive — Limbayat, Katargam &amp; Varachha</h4>
+        <p>SMC Health Department will conduct intensive fogging and larval source reduction operations in low-lying areas. Residents are advised to keep doors and windows closed between 6:00–8:00 AM during operations.</p>
+        <div class="notice-meta">📅 Issued: SMC Health Department — 10 Jun 2025</div>
+      </div>
+      <div class="notice-item">
+        <h4>🗑️ Monsoon Solid Waste Collection — Revised Schedule</h4>
+        <p>Due to monsoon preparedness operations, garbage collection timings have been revised across all zones. Morning collection: 6:00–9:00 AM only. Evening collection temporarily suspended. Bulk waste requests: call 155303.</p>
+        <div class="notice-meta">📅 Issued: SMC Sanitation Department — 5 Jun 2025</div>
+      </div>
+      <div class="notice-item">
+        <h4>💡 Street Light Modernisation — Adajan &amp; Pal Ward</h4>
+        <p>SMC is replacing 1,800 sodium-vapour lights with energy-efficient LED fixtures in Adajan and Pal wards. Minor outages may occur between 11 PM–4 AM during installation. Work expected to complete by July 2025.</p>
+        <div class="notice-meta">📅 Issued: SMC Electrical Department — 2 Jun 2025</div>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     TAB 4 — HELP & FAQ
+══════════════════════════════════════════════════════ -->
+<div class="tab-content" id="tab-help">
+  <div class="breadcrumb">Home › <span>Help &amp; FAQ</span></div>
+
+  <div class="help-grid">
+    <div class="help-card">
+      <h3>📞 Contact SMC</h3>
+      <div class="contact-row">
+        <div class="contact-item"><div class="ci-icon">📞</div><div><div class="ci-label">Grievance Helpline (24×7)</div><div class="ci-val">155303</div></div></div>
+        <div class="contact-item"><div class="ci-icon">📞</div><div><div class="ci-label">SMC Control Room</div><div class="ci-val">0261-2422111</div></div></div>
+        <div class="contact-item"><div class="ci-icon">📞</div><div><div class="ci-label">Water Works Emergency</div><div class="ci-val">0261-2477111</div></div></div>
+        <div class="contact-item"><div class="ci-icon">📱</div><div><div class="ci-label">SMS Complaint</div><div class="ci-val">JANSETU to 56677</div></div></div>
+        <div class="contact-item"><div class="ci-icon">✉️</div><div><div class="ci-label">Email</div><div class="ci-val">grievance@suratmunicipal.gov.in</div></div></div>
+        <div class="contact-item"><div class="ci-icon">🏢</div><div><div class="ci-label">Head Office</div><div class="ci-val">Muglisara, Surat — 395 003</div></div></div>
+      </div>
+    </div>
+
+    <div class="help-card">
+      <h3>🏛️ Zone Office Contacts</h3>
+      <div class="contact-row">
+        <div class="contact-item"><div class="ci-icon">🏙️</div><div><div class="ci-label">Central Zone (Nanpura)</div><div class="ci-val">0261-2422 101</div></div></div>
+        <div class="contact-item"><div class="ci-icon">🏭</div><div><div class="ci-label">East Zone (Katargam)</div><div class="ci-val">0261-2422 102</div></div></div>
+        <div class="contact-item"><div class="ci-icon">🌊</div><div><div class="ci-label">West Zone (Vesu / Adajan)</div><div class="ci-val">0261-2422 103</div></div></div>
+        <div class="contact-item"><div class="ci-icon">🏘️</div><div><div class="ci-label">North Zone (Varachha)</div><div class="ci-val">0261-2422 104</div></div></div>
+        <div class="contact-item"><div class="ci-icon">🏗️</div><div><div class="ci-label">South Zone (Udhna)</div><div class="ci-val">0261-2422 105</div></div></div>
+        <div class="contact-item"><div class="ci-icon">🌴</div><div><div class="ci-label">South-West Zone (Dumas)</div><div class="ci-val">0261-2422 106</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="help-grid">
+    <div class="help-card">
+      <h3>📋 How to Submit a Complaint</h3>
+      <ul>
+        <li>Go to <strong>Submit Complaint</strong> and enter your name, mobile number and zone.</li>
+        <li>Select the <strong>category</strong> — the department is auto-assigned.</li>
+        <li>Pick a <strong>severity level</strong>: Critical issues (live wires, burst mains) get a 4-hour SLA.</li>
+        <li>Enter a <strong>Location Name</strong> (e.g. "Canal Road Vesu") and full address with landmark.</li>
+        <li>Tap <strong>Detect My Location</strong> to auto-fill GPS coordinates.</li>
+        <li>Add up to <strong>3 photos</strong> one at a time — from gallery or camera directly.</li>
+        <li>Record an optional <strong>voice note</strong> up to 60 seconds.</li>
+        <li>Accept the declaration and click <strong>Submit Complaint</strong>.</li>
+        <li>Save the <strong>Complaint ID</strong> sent via SMS for tracking.</li>
+      </ul>
+    </div>
+
+    <div class="help-card">
+      <h3>⏱ SLA &amp; Severity Guide</h3>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px">
+        <div class="bar-row"><span class="sev-dot critical"></span><div style="width:70px;font-size:12px;font-weight:600;color:#b83228">Critical</div><div class="bar-track" style="flex:1"><div class="bar-fill" style="width:100%;background:#b83228"></div></div><div style="font-size:12px;color:var(--muted);width:55px;text-align:right">4 hours</div></div>
+        <div class="bar-row"><span class="sev-dot high"></span><div style="width:70px;font-size:12px;font-weight:600;color:#c4600e">High</div><div class="bar-track" style="flex:1"><div class="bar-fill" style="width:75%;background:#c4600e"></div></div><div style="font-size:12px;color:var(--muted);width:55px;text-align:right">24 hours</div></div>
+        <div class="bar-row"><span class="sev-dot medium"></span><div style="width:70px;font-size:12px;font-weight:600;color:#9a7608">Medium</div><div class="bar-track" style="flex:1"><div class="bar-fill" style="width:50%;background:#9a7608"></div></div><div style="font-size:12px;color:var(--muted);width:55px;text-align:right">3 days</div></div>
+        <div class="bar-row"><span class="sev-dot low"></span><div style="width:70px;font-size:12px;font-weight:600;color:#176b3e">Low</div><div class="bar-track" style="flex:1"><div class="bar-fill" style="width:25%;background:#176b3e"></div></div><div style="font-size:12px;color:var(--muted);width:55px;text-align:right">7 days</div></div>
+      </div>
+      <p style="font-size:12px"><strong>Examples by severity:</strong><br>
+      🔴 Exposed live wire, burst water main, collapsed road, open manhole<br>
+      🟠 No water 24h+, large pothole, blocked storm drain<br>
+      🟡 Irregular garbage pickup, broken streetlight, stray animals<br>
+      🟢 Minor footpath crack, overgrown park, encroachment on footpath</p>
+    </div>
+  </div>
+
+  <div class="card"><div class="card-body">
+    <div class="chart-title">Frequently Asked Questions</div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">How do I track my complaint? <span class="faq-arrow">▼</span></button>
+        <div class="faq-a">Go to the <strong>Track Status</strong> tab and enter your Complaint ID (format: SMC-2026-XXXXXX). You receive this ID via SMS immediately after submission. The tracker shows the full lifecycle: Submitted → Verified → Classified → Assigned → In Progress → Resolved → Closed.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">My complaint was not resolved within the SLA. What can I do? <span class="faq-arrow">▼</span></button>
+        <div class="faq-a">Call SMC Helpline <strong>155303</strong> and quote your Complaint ID. You can also email <strong>grievance@suratmunicipal.gov.in</strong>. SLA breaches are automatically escalated to the Deputy Municipal Commissioner's office in the JanSetu system.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Can I submit a complaint without GPS coordinates? <span class="faq-arrow">▼</span></button>
+        <div class="faq-a">Yes. GPS is optional. However, you <strong>must</strong> fill in the Location Name (e.g. "Canal Road Vesu") and Full Address fields clearly so the assigned officer can locate the issue. For faster routing, use the Detect My Location button.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">What types of issues can I report through JanSetu? <span class="faq-arrow">▼</span></button>
+        <div class="faq-a">You can report: Roads &amp; potholes · Water supply · Sanitation &amp; garbage · Street lighting · Public safety &amp; encroachment · Drainage &amp; flooding · Parks &amp; gardens · Illegal construction · Mosquito &amp; public health · City bus issues. For issues outside SMC jurisdiction (state highways, railways, GSEB power grid), please contact the respective authority directly.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Is my personal data safe with SMC? <span class="faq-arrow">▼</span></button>
+        <div class="faq-a">Yes. Your personal data (name, mobile, email) is used solely for grievance resolution and status notifications. SMC does not share your data with third parties. All data is stored securely under the Gujarat Information Technology Act and the applicable data protection framework.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Can I submit complaints in Gujarati? <span class="faq-arrow">▼</span></button>
+        <div class="faq-a">Yes. You can type complaint descriptions in Gujarati using your device's Gujarati keyboard. The JanSetu AI classification system supports English, Gujarati, and Hindi text inputs.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">What is the JanSetu AI system and how does it work? <span class="faq-arrow">▼</span></button>
+        <div class="faq-a">JanSetu uses an AI pipeline (HuggingFace zero-shot classification, CLIP image verification, LangChain + Groq agent) to automatically classify your complaint, verify photos, detect severity, assign the correct department, and set SLA deadlines — all without manual triage.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">How many photos can I attach and from where? <span class="faq-arrow">▼</span></button>
+        <div class="faq-a">You can attach up to 3 photos. Use <strong>Add from Gallery</strong> to pick images from your device's photo library, or <strong>Take Photo</strong> to use your camera directly. Photos can be added one at a time — you don't need to select all 3 at once. Each added photo shows a preview with an option to remove it.</div>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+</div><!-- END .page -->
+
+<div id="toast"></div>
+
+<footer>
+  JanSetu — Civic Grievance Management System &nbsp;|&nbsp; Surat Municipal Corporation, Gujarat<br>
+  <a href="#">Privacy Policy</a> &nbsp;·&nbsp; <a href="#">Terms of Use</a> &nbsp;·&nbsp; <a href="#">RTI Portal</a> &nbsp;·&nbsp; <a href="#">suratmunicipal.gov.in</a>
+  &nbsp;·&nbsp; © 2026 Surat Municipal Corporation. All rights reserved.
+</footer>
+
+<script>
+const API='http://localhost:8000';
+
+/* ── TIME ── */
+function updateTime(){document.getElementById('live-time').textContent=new Date().toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});}
+setInterval(updateTime,1000);updateTime();
+
+/* ── TAB SWITCH ── */
+function switchTab(name,btn){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='dashboard')renderDashboard();
+  if(name==='track')renderRecentHint();
+}
+
+/* ── MAPS ── */
+const DEPT_MAP={
+  roads:'PWD — Roads &amp; Footpaths Department',
+  water:'Water Works Department',
+  sanitation:'Solid Waste Management Department',
+  electricity:'Street Lighting &amp; Electrical Department',
+  safety:'Encroachment &amp; Public Safety Wing',
+  drainage:'Drainage &amp; Stormwater Department',
+  parks:'Parks &amp; Gardens Department',
+  building:'Town Planning &amp; Building Regulation',
+  health:'Public Health &amp; Vector Control Department',
+  transport:'Surat BRTS &amp; City Transport',
+};
+const SLA_MAP={critical:'4 hours',high:'24 hours',medium:'3 days',low:'7 days'};
+
+function updateDepartment(){
+  const cat=document.getElementById('category').value;
+  document.getElementById('department').value=(DEPT_MAP[cat]||'').replace(/&amp;/g,'&');
+}
+document.querySelectorAll('input[name=severity]').forEach(r=>{
+  r.addEventListener('change',()=>{document.getElementById('sla-text').textContent=SLA_MAP[r.value]+' ('+r.value.charAt(0).toUpperCase()+r.value.slice(1)+')';});
+});
+document.getElementById('description').addEventListener('input',function(){
+  const l=Math.min(this.value.length,500);
+  document.getElementById('char-count').textContent=l;
+  if(this.value.length>500)this.value=this.value.slice(0,500);
+});
+
+/* ── GPS ── */
+function getGPS(){
+  const st=document.getElementById('gps-status');
+  st.textContent='⏳ Detecting location…';st.className='gps-status';
+  if(!navigator.geolocation){st.textContent='❌ Geolocation not supported.';st.className='gps-status err';return;}
+  navigator.geolocation.getCurrentPosition(pos=>{
+    document.getElementById('gps-lat').value=pos.coords.latitude.toFixed(6);
+    document.getElementById('gps-lng').value=pos.coords.longitude.toFixed(6);
+    st.textContent='✅ Location captured ('+pos.coords.latitude.toFixed(4)+', '+pos.coords.longitude.toFixed(4)+')';
+    st.className='gps-status ok';
+  },()=>{st.textContent='❌ Could not get location — please allow browser access.';st.className='gps-status err';});
+}
+
+/* ── INCREMENTAL PHOTO ADD ── */
+let selectedFiles=[];
+function addPhoto(input){
+  if(!input.files||!input.files[0])return;
+  if(selectedFiles.length>=3){showToast('Maximum 3 photos allowed.','error');input.value='';return;}
+  selectedFiles.push(input.files[0]);
+  renderPreviews();
+  input.value='';
+}
+function removePhoto(i){selectedFiles.splice(i,1);renderPreviews();}
+function renderPreviews(){
+  const c=document.getElementById('preview-container');
+  c.innerHTML='';
+  selectedFiles.forEach((f,i)=>{
+    const wrap=document.createElement('div');wrap.className='preview-item';
+    const img=document.createElement('img');img.src=URL.createObjectURL(f);img.alt='Photo '+(i+1);
+    const rm=document.createElement('button');rm.className='remove-btn';rm.type='button';rm.textContent='×';rm.onclick=()=>removePhoto(i);
+    wrap.appendChild(img);wrap.appendChild(rm);c.appendChild(wrap);
+  });
+  const maxed=selectedFiles.length>=3;
+  document.getElementById('photo-count').textContent=selectedFiles.length+' / 3 photos added';
+  document.getElementById('btn-folder').disabled=maxed;
+  document.getElementById('btn-camera').disabled=maxed;
+}
+
+/* ── VOICE ── */
+let mediaRecorder,audioChunks=[],recording=false,timerInterval,elapsed=0,audioBlob=null;
+function toggleRecording(){recording?stopRecording():startRecording();}
+async function startRecording(){
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    mediaRecorder=new MediaRecorder(stream);audioChunks=[];
+    mediaRecorder.ondataavailable=e=>audioChunks.push(e.data);
+    mediaRecorder.onstop=()=>{audioBlob=new Blob(audioChunks,{type:'audio/webm'});document.getElementById('voice-status').textContent='✅ Saved ('+elapsed+'s)';};
+    mediaRecorder.start();recording=true;elapsed=0;
+    document.getElementById('record-btn').classList.add('recording');
+    document.getElementById('record-label').textContent='Stop Recording';
+    timerInterval=setInterval(()=>{elapsed++;document.getElementById('voice-timer').textContent=elapsed+'s';if(elapsed>=60)stopRecording();},1000);
+  }catch{showToast('Microphone access denied.','error');}
+}
+function stopRecording(){
+  if(mediaRecorder)mediaRecorder.stop();clearInterval(timerInterval);recording=false;
+  document.getElementById('record-btn').classList.remove('recording');
+  document.getElementById('record-label').textContent='Start Recording';
+}
+
+/* ── LOCAL STORE ── */
+const localComplaints={};
+const recentIds=[];
+
+/* ── SUBMIT ── */
+document.getElementById('complaint-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const v=id=>document.getElementById(id).value.trim();
+  const name=v('name'),mobile=v('mobile'),ward=document.getElementById('ward').value,
+        category=document.getElementById('category').value,title=v('title'),
+        desc=v('description'),locName=v('location-name'),address=v('address');
+  const severity=document.querySelector('input[name=severity]:checked')?.value||'medium';
+  if(!name||!mobile||!ward||!category||!title||!desc||!locName||!address){showToast('⚠️ Please fill all required fields.','error');return;}
+  if(!document.getElementById('declare').checked){showToast('⚠️ Please accept the declaration.','error');return;}
+  const btn=document.getElementById('submit-btn');
+  btn.disabled=true;document.getElementById('spinner').style.display='block';
+  document.getElementById('submit-label').textContent='Submitting…';
+  const fd=new FormData();
+  Object.entries({name,mobile,email:v('email'),ward,category,
+    department:(DEPT_MAP[category]||'').replace(/&amp;/g,'&'),title,description:desc,severity,
+    location_name:locName,address,gps_lat:v('gps-lat'),gps_lng:v('gps-lng')}).forEach(([k,val])=>fd.append(k,val));
+  selectedFiles.forEach(f=>fd.append('images',f));
+  if(audioBlob)fd.append('voice',audioBlob,'voice.webm');
+  try{
+    const res=await fetch(`${API}/api/complaints/submit`,{method:'POST',body:fd});
+    const data=await res.json();
+    if(res.ok){
+      doSuccess(data.complaint_number,data.sla||SLA_MAP[severity],{name,mobile,ward,category,title,desc,severity,locName,address});
+    } else {
+      showToast('❌ '+(data.detail||'Server error'),'error');
+      resetBtn();
+    }
+  } catch(err){
+    console.error('Submit error:',err);
+    showToast('❌ Could not connect to server. Please try again.','error');
+    resetBtn();
+  }
+});
+
+function doSuccess(id,sla,d){
+  // Store locally so Track tab can find it immediately
+  const rec={
+    complaint_id:id,status:'submitted',submitted_at:new Date().toISOString(),
+    citizen:{name:d.name,mobile:d.mobile,ward:d.ward},
+    complaint:{category:d.category,department:(DEPT_MAP[d.category]||'').replace(/&amp;/g,'&'),
+      title:d.title,description:d.desc,severity:d.severity,location_name:d.locName,address:d.address},
+    sla:sla,
+    lifecycle:[{status:'submitted',timestamp:new Date().toISOString(),note:'Complaint received and logged in JanSetu system'}]
+  };
+  localComplaints[id]=rec;
+  recentIds.unshift(id);
+
+  // Hide form, show success panel
+  document.getElementById('complaint-form').style.display='none';
+  document.getElementById('success-panel').style.display='block';
+  document.getElementById('complaint-id-display').textContent=id;
+  document.getElementById('sla-display').textContent='⏱ Expected resolution: '+sla;
+
+  // Mark stepper all done
+  ['step-1','step-2','step-3','step-4'].forEach(s=>{
+    document.getElementById(s).classList.remove('active');
+    document.getElementById(s).classList.add('done');
+  });
+  ['line-1','line-2','line-3'].forEach(l=>document.getElementById(l).classList.add('done'));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function goTrack(){
+  const id=document.getElementById('complaint-id-display').textContent;
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-track').classList.add('active');
+  document.querySelectorAll('nav button')[1].classList.add('active');
+  document.getElementById('track-input').value=id;
+  trackComplaint();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function resetBtn(){
+  const btn=document.getElementById('submit-btn');
+  btn.disabled=false;
+  document.getElementById('spinner').style.display='none';
+  document.getElementById('submit-label').textContent='Submit Complaint';
+}
+
+function resetForm(){
+  document.getElementById('complaint-form').reset();
+  selectedFiles=[];audioBlob=null;
+  renderPreviews();
+  document.getElementById('department').value='';
+  document.getElementById('gps-status').textContent='';
+  document.getElementById('char-count').textContent='0';
+  document.getElementById('sla-text').textContent='3 days (Medium)';
+  document.getElementById('voice-status').textContent='';
+  document.getElementById('voice-timer').textContent='';
+}
+
+function resetAll(){
+  resetForm();resetBtn();
+  document.getElementById('complaint-form').style.display='block';
+  document.getElementById('success-panel').style.display='none';
+  document.getElementById('step-1').classList.add('active');
+  ['step-1','step-2','step-3','step-4'].forEach(s=>document.getElementById(s).classList.remove('done'));
+  ['line-1','line-2','line-3'].forEach(l=>document.getElementById(l).classList.remove('done'));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ══ TRACK ══════════════════════════════════════════════════ */
+const STATUS_ORDER=['submitted','verified','classified','assigned','in_progress','resolved','closed'];
+const LIFECYCLE_STEPS=[
+  {status:'submitted',  label:'Submitted',  icon:'📥'},
+  {status:'verified',   label:'Verified',   icon:'🔍'},
+  {status:'classified', label:'Classified', icon:'🏷️'},
+  {status:'assigned',   label:'Assigned',   icon:'👤'},
+  {status:'in_progress',label:'In Progress',icon:'🔧'},
+  {status:'resolved',   label:'Resolved',   icon:'✅'},
+  {status:'closed',     label:'Closed',     icon:'🔒'},
+];
+
+function renderRecentHint(){
+  const hint=document.getElementById('recent-ids-hint');
+  if(recentIds.length){
+    hint.innerHTML='Your recent submissions: '+recentIds.slice(0,3).map(id=>`<a href="#" onclick="useId('${id}');return false" style="color:var(--blue-lt);text-decoration:underline;margin-right:8px">${id}</a>`).join('');
+  }
+}
+function useId(id){document.getElementById('track-input').value=id;trackComplaint();}
+
+async function trackComplaint(){
+  const id=document.getElementById('track-input').value.trim().toUpperCase();
+  document.getElementById('track-result').innerHTML='';
+  document.getElementById('track-result').style.display='none';
+  document.getElementById('track-empty').style.display='none';
+  if(!id){showToast('Please enter a Complaint ID.','error');return;}
+
+  // 1. Check local session store first
+  let rec=localComplaints[id]||null;
+
+  // 2. Try backend
+  if(!rec){
+    try{
+      const res=await fetch(`${API}/api/complaints/track/${id}`);
+      if(res.ok){
+        const data=await res.json();
+        rec={
+          complaint_id:data.complaint_number,
+          status:data.status,
+          submitted_at:data.submitted_at,
+          sla:data.sla_label,
+          citizen:{name:data.citizen_name,mobile:data.citizen_mobile,ward:data.citizen_ward},
+          complaint:{category:data.category,department:data.department||'',title:data.title,
+            description:data.description,severity:data.severity,
+            location_name:data.location_name,address:data.address},
+          ai:{category:data.ai_category,confidence:data.ai_category_conf,
+            severity:data.ai_severity,image_verified:data.ai_image_verified,summary:data.ai_summary},
+          lifecycle:(data.lifecycle||[]).map(l=>({status:l.status,note:l.note,timestamp:l.timestamp})),
+        };
+      }
+    }catch(e){console.warn('Backend fetch failed:',e);}
+  }
+
+  // 3. Not found
+  if(!rec){
+    document.getElementById('track-empty').style.display='block';
+    return;
+  }
+  renderTrackResult(rec);
+}
+
+function renderTrackResult(rec){
+  const curIdx=STATUS_ORDER.indexOf(rec.status);
+  const sevCol={critical:'#b83228',high:'#c4600e',medium:'#9a7608',low:'#176b3e'};
+  const sev=rec.complaint.severity;
+  const ai=rec.ai||{};
+
+  let aiPanel='';
+  if(ai.category||ai.summary){
+    const imgVerified=ai.image_verified;
+    const catMatch=ai.category&&ai.category===rec.complaint.category;
+    aiPanel=`
+    <div style="background:#f0f6ff;border:1px solid #c0d3ef;border-left:4px solid var(--blue);border-radius:4px;padding:12px 14px;margin-bottom:16px">
+      <div style="font-size:12px;font-weight:600;color:var(--navy);margin-bottom:8px">🤖 AI Verification Results</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;font-size:12px">
+        <div><span style="color:var(--muted)">AI Category:</span> <strong>${ai.category||'—'}</strong>
+          ${ai.confidence?` <span style="color:var(--muted)">(${Math.round(ai.confidence*100)}% confidence)</span>`:''}
+          ${catMatch!==undefined?(catMatch?` <span style="color:var(--green)">✓ matches</span>`:`<span style="color:var(--red)"> ⚠ mismatch</span>`):''}
+        </div>
+        <div><span style="color:var(--muted)">AI Severity:</span> <strong>${ai.severity||'—'}</strong></div>
+        <div><span style="color:var(--muted)">Image Verified:</span>
+          ${imgVerified===true?'<span style="color:var(--green)">✓ Image matches complaint</span>':
+            imgVerified===false?'<span style="color:var(--red)">⚠ Image mismatch detected</span>':
+            '<span style="color:var(--muted)">— No image / pending</span>'}
+        </div>
+        ${ai.summary?`<div style="grid-column:1/-1"><span style="color:var(--muted)">Summary:</span> ${ai.summary}</div>`:''}
+      </div>
+    </div>`;
+  }
+
+  let html=`
+  <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+    <div>
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)">Complaint ID</div>
+      <div style="font-size:19px;font-weight:700;color:var(--navy);letter-spacing:.08em">${rec.complaint_id}</div>
+    </div>
+    <span class="status-badge status-${rec.status}" style="margin-left:auto;align-self:center">${rec.status.replace('_',' ')}</span>
+  </div>
+  ${aiPanel}
+  <div class="detail-grid" style="margin-bottom:18px">
+    <div class="detail-item"><label>Title</label><p>${rec.complaint.title}</p></div>
+    <div class="detail-item"><label>Category</label><p>${rec.complaint.category.charAt(0).toUpperCase()+rec.complaint.category.slice(1)}</p></div>
+    <div class="detail-item"><label>Department</label><p>${rec.complaint.department||'—'}</p></div>
+    <div class="detail-item"><label>Severity &amp; SLA</label><p><span class="sev-dot ${sev}"></span><strong style="color:${sevCol[sev]}">${sev.charAt(0).toUpperCase()+sev.slice(1)}</strong> — ${SLA_MAP[sev]}</p></div>
+    <div class="detail-item"><label>Location</label><p>${rec.complaint.location_name||rec.complaint.address||'—'}</p></div>
+    <div class="detail-item"><label>Zone / Ward</label><p>${rec.citizen.ward}</p></div>
+    <div class="detail-item"><label>Submitted At</label><p>${new Date(rec.submitted_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}</p></div>
+    <div class="detail-item"><label>Expected Resolution</label><p>${rec.sla||SLA_MAP[sev]}</p></div>
+  </div>
+  <div style="font-size:13px;font-weight:600;color:var(--navy);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)">Complaint Lifecycle</div>
+  <div class="timeline">`;
+  LIFECYCLE_STEPS.forEach(step=>{
+    const si=STATUS_ORDER.indexOf(step.status);
+    const done=si<curIdx,active=si===curIdx;
+    const entry=rec.lifecycle?.find(l=>l.status===step.status);
+    html+=`<div class="timeline-item">
+      <div class="tl-dot ${done?'done':active?'active':''}">${done?'✓':active?'●':step.icon}</div>
+      <div class="tl-body">
+        <h4>${step.label}</h4>
+        ${entry?`<p>${entry.note} &mdash; <em>${new Date(entry.timestamp).toLocaleString('en-IN',{dateStyle:'short',timeStyle:'short'})}</em></p>`:'<p style="color:#ccc">Pending</p>'}
+      </div></div>`;
+  });
+  html+='</div>';
+  const el=document.getElementById('track-result');
+  el.innerHTML=html;el.style.display='block';
+}
+
+/* ══ DASHBOARD ═══════════════════════════════════════════════ */
+const MOCK={
+  by_category:{'Roads & Footpaths':512,'Water Supply':310,'Sanitation':398,'Street Lighting':187,'Drainage':204,'Parks & Gardens':98,'Others':138},
+  by_zone:{'West Zone':342,'South Zone':380,'East Zone':298,'North Zone':312,'Central Zone':260,'South-West':255},
+  by_severity:{Critical:89,High:312,Medium:896,Low:550},
+  by_status:{Submitted:112,Verified:68,Classified:45,Assigned:93,'In Progress':318,Resolved:892,Closed:319},
+  recent:[
+    {id:'SMC-2026-000001',cat:'Roads & Footpaths',loc:'Adajan Patiya',sev:'high',status:'in_progress',date:'14 May 2026'},
+    {id:'SMC-2026-000002',cat:'Water Supply',loc:'Varachha Main Rd',sev:'critical',status:'assigned',date:'14 May 2026'},
+    {id:'SMC-2026-000003',cat:'Street Lighting',loc:'Laxmi Residency Area',sev:'medium',status:'classified',date:'17 May 2026'},
+    {id:'SMC-2025-847089',cat:'Street Lighting',loc:'Ring Road Bhatar',sev:'low',status:'resolved',date:'13 Jun 2025'},
+    {id:'SMC-2025-846912',cat:'Drainage',loc:'Limbayat Naka',sev:'high',status:'in_progress',date:'12 Jun 2025'},
+    {id:'SMC-2025-846801',cat:'Roads & Footpaths',loc:'Katargam Darwaja',sev:'medium',status:'closed',date:'12 Jun 2025'},
+    {id:'SMC-2025-846734',cat:'Public Safety',loc:'Dumas Road',sev:'critical',status:'resolved',date:'11 Jun 2025'},
+    {id:'SMC-2025-846612',cat:'Parks & Gardens',loc:'Pal Gam',sev:'low',status:'verified',date:'11 Jun 2025'},
+    {id:'SMC-2025-846500',cat:'Water Supply',loc:'Canal Rd Vesu',sev:'high',status:'resolved',date:'10 Jun 2025'},
+    {id:'SMC-2025-846388',cat:'Sanitation',loc:'Udhna Darwaja',sev:'medium',status:'closed',date:'10 Jun 2025'},
+  ],
+};
+let dashRendered=false;
+function renderDashboard(){
+  if(dashRendered)return;dashRendered=true;
+  renderBar('bar-category',MOCK.by_category,'#1a5fa8');
+  renderBar('bar-zone',MOCK.by_zone,'#176b3e');
+  const sevData={Critical:{v:89,c:'#b83228'},High:{v:312,c:'#c4600e'},Medium:{v:896,c:'#9a7608'},Low:{v:550,c:'#176b3e'}};
+  const el=document.getElementById('bar-severity');
+  const mx=Math.max(...Object.values(sevData).map(d=>d.v));
+  el.innerHTML=Object.entries(sevData).map(([k,{v,c}])=>`<div class="bar-row"><div class="bar-label">${k}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/mx*100)}%;background:${c}"></div></div><div class="bar-val">${v}</div></div>`).join('');
+  renderBar('bar-status',MOCK.by_status,'#0d3060');
+  document.getElementById('recent-tbody').innerHTML=MOCK.recent.map(r=>`<tr>
+    <td style="font-family:monospace;font-size:11px;color:var(--blue-lt)">${r.id}</td>
+    <td>${r.cat}</td><td>${r.loc}</td>
+    <td><span class="sev-dot ${r.sev}"></span>${r.sev.charAt(0).toUpperCase()+r.sev.slice(1)}</td>
+    <td><span class="status-badge status-${r.status}">${r.status.replace('_',' ')}</span></td>
+    <td style="color:var(--muted)">${r.date}</td></tr>`).join('');
+}
+function renderBar(id,data,color){
+  const vals=Object.entries(data);
+  const mx=Math.max(...vals.map(([,v])=>v));
+  document.getElementById(id).innerHTML=vals.map(([k,v])=>`<div class="bar-row"><div class="bar-label">${k}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/mx*100)}%;background:${color}"></div></div><div class="bar-val">${v}</div></div>`).join('');
+}
+
+/* ══ FAQ ═════════════════════════════════════════════════════ */
+function toggleFaq(btn){
+  const a=btn.nextElementSibling;
+  btn.classList.toggle('open');a.classList.toggle('open');
+}
+
+/* ══ TOAST ═══════════════════════════════════════════════════ */
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='show '+(type||'');
+  setTimeout(()=>t.className='',3500);
+}
+</script>
+</body>
+</html>

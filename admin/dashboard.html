@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>JanSetu — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0d3060;--blue:#1a5fa8;--blue-lt:#2a78d4;
+  --accent:#e05c1a;--gold:#d4920a;
+  --green:#176b3e;--red:#b83228;--orange:#c4600e;--yellow:#9a7608;
+  --bg:#f2f5f9;--card:#fff;--border:#cdd5e0;
+  --text:#1a2535;--muted:#56677a;
+  --shadow:0 2px 10px rgba(13,48,96,.09);
+  --sidebar:224px;
+}
+body{font-family:'Noto Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+
+/* LOGIN */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,var(--blue) 0%,var(--navy) 100%)}
+.login-card{background:#fff;border-radius:8px;padding:36px 32px;width:360px;box-shadow:0 8px 32px rgba(0,0,0,.2)}
+.login-card h2{font-family:'Noto Serif',serif;font-size:20px;color:var(--navy);margin-bottom:4px}
+.login-card p{font-size:12px;color:var(--muted);margin-bottom:24px}
+.lf{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.lf label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--navy)}
+.lf input{border:1px solid var(--border);border-radius:4px;padding:10px 12px;font-size:14px;font-family:inherit;outline:none;transition:border-color .15s}
+.lf input:focus{border-color:var(--blue-lt)}
+.btn-login{width:100%;background:var(--blue);color:#fff;border:none;padding:11px;border-radius:4px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s}
+.btn-login:hover{background:var(--blue-lt)}
+#login-err{color:var(--red);font-size:12px;margin-top:8px;display:none}
+
+/* APP SHELL */
+#app{display:none;flex:1;min-height:100vh}
+.shell{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar);background:var(--navy);display:flex;flex-direction:column;flex-shrink:0;position:fixed;top:0;left:0;height:100vh;z-index:100;overflow-y:auto}
+.sb-logo{padding:18px 16px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sb-logo h2{font-family:'Noto Serif',serif;font-size:16px;color:#fff}
+.sb-logo p{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px}
+.sb-user{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+.sb-user-info p{font-size:13px;color:#fff;font-weight:500}
+.sb-user-info span{font-size:11px;color:rgba(255,255,255,.5)}
+.sb-nav{flex:1;padding:10px 0}
+.nav-section{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.3);padding:12px 18px 5px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 18px;color:rgba(255,255,255,.65);font-size:13px;cursor:pointer;transition:all .15s;border-left:3px solid transparent;user-select:none}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item.active{background:rgba(255,255,255,.1);color:#fff;border-left-color:var(--accent)}
+.nav-item .ni{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;font-weight:700}
+.sb-foot{padding:12px 16px;border-top:1px solid rgba(255,255,255,.1)}
+.btn-logout{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.7);padding:8px;border-radius:4px;font-size:12px;cursor:pointer;font-family:inherit}
+.btn-logout:hover{background:rgba(255,0,0,.2);color:#fff}
+
+/* MAIN */
+.main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column}
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:11px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50}
+.topbar h1{font-family:'Noto Serif',serif;font-size:17px;color:var(--navy)}
+.topbar-right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.breach-badge{background:#fdf0ee;border:1px solid #f0a090;color:var(--red);font-size:12px;padding:4px 12px;border-radius:4px;font-weight:600;cursor:pointer;display:none}
+.btn-topbar{background:var(--blue);color:#fff;border:none;padding:7px 14px;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s}
+.btn-topbar:hover{background:var(--blue-lt)}
+.content{padding:22px;flex:1}
+.section{display:none}.section.active{display:block}
+
+/* STAT GRID */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:16px;box-shadow:var(--shadow);display:flex;align-items:center;gap:14px}
+.stat-icon{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.stat-num{font-family:'Noto Serif',serif;font-size:26px;font-weight:700;color:var(--navy)}
+.stat-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+.stat-chg{font-size:11px;margin-top:4px}
+.up{color:var(--green)}.dn{color:var(--red)}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+.ch{padding:11px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.ch h3{font-size:13px;font-weight:600;color:var(--navy);flex:1}
+.cb{padding:16px 18px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+
+/* BAR CHART */
+.bar-chart{display:flex;flex-direction:column;gap:8px}
+.bar-row{display:flex;align-items:center;gap:8px}
+.bar-lbl{font-size:12px;color:var(--text);width:150px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{flex:1;height:14px;background:#eef1f6;border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width .7s ease}
+.bar-val{font-size:11px;color:var(--muted);width:30px;text-align:right;flex-shrink:0}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{text-align:left;padding:8px 12px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:#f7f9fc;border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl td{padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#f8fafd}
+.tbl tr.flagged td{background:#fffbf0}
+.sev-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:middle}
+.sev-dot.critical{background:#b83228}.sev-dot.high{background:#c4600e}.sev-dot.medium{background:#9a7608}.sev-dot.low{background:#176b3e}
+.status-badge{display:inline-block;padding:2px 7px;border-radius:3px;font-size:10px;font-weight:600;text-transform:uppercase;white-space:nowrap}
+.status-submitted{background:#e8f0fc;color:#1a4b8c}
+.status-verified{background:#e8f3fd;color:#136a9e}
+.status-classified{background:#f0f7e8;color:#3d6b0e}
+.status-assigned{background:#fef3ea;color:#7a3c08}
+.status-in_progress{background:#fff3e0;color:#8a4d00}
+.status-resolved{background:#e8f7f0;color:#156b42}
+.status-closed{background:#f0f0f0;color:#444}
+
+/* BUTTONS */
+.btn{padding:7px 14px;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:background .15s}
+.btn-blue{background:var(--blue);color:#fff}.btn-blue:hover{background:var(--blue-lt)}
+.btn-green{background:var(--green);color:#fff}.btn-green:hover{background:#135c34}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:#9a2720}
+.btn-outline{background:#fff;color:var(--text);border:1px solid var(--border)}.btn-outline:hover{border-color:var(--navy)}
+.btn-warn{background:#f0a020;color:#fff}
+
+/* FILTER ROW */
+.filter-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.filter-row select,.filter-row input{border:1px solid var(--border);border-radius:4px;padding:7px 10px;font-size:12px;font-family:inherit;outline:none;background:#fff}
+.filter-row select:focus,.filter-row input:focus{border-color:var(--blue-lt)}
+
+/* MODAL */
+#modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:200;align-items:center;justify-content:center}
+#modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:8px;padding:28px;width:480px;max-width:95vw;box-shadow:0 8px 32px rgba(0,0,0,.2)}
+.modal h3{font-family:'Noto Serif',serif;font-size:17px;color:var(--navy);margin-bottom:16px}
+.modal-field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.modal-field label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--navy)}
+.modal-field input,.modal-field select{border:1px solid var(--border);border-radius:4px;padding:9px 12px;font-size:13px;font-family:inherit;outline:none}
+.modal-field input:focus,.modal-field select:focus{border-color:var(--blue-lt)}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+
+/* PROGRESS BAR */
+.prog-bar{height:8px;background:#eef1f6;border-radius:4px;overflow:hidden;margin-top:4px}
+.prog-fill{height:100%;border-radius:4px;transition:width .7s}
+
+/* NOTICE */
+.notice{background:#fffbef;border:1px solid #e8d870;border-left:4px solid var(--gold);border-radius:4px;padding:11px 14px;font-size:12px;color:#52430a;margin-bottom:14px;line-height:1.6}
+.notice strong{color:#342c04}
+
+/* PAGINATION */
+.pag{display:flex;align-items:center;gap:8px;padding:12px 18px;font-size:12px;color:var(--muted)}
+.pag button{padding:4px 10px;border:1px solid var(--border);border-radius:4px;background:#fff;cursor:pointer;font-size:12px;font-family:inherit}
+.pag button:hover{border-color:var(--blue)}
+.pag button:disabled{opacity:.4;cursor:not-allowed}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;right:20px;background:var(--navy);color:#fff;padding:10px 16px;border-radius:5px;font-size:13px;box-shadow:0 4px 18px rgba(0,0,0,.2);transform:translateY(60px);opacity:0;transition:all .3s;z-index:999;max-width:300px}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.success{background:var(--green)}
+#toast.error{background:var(--red)}
+
+/* LOADING */
+.loading{text-align:center;padding:36px;color:var(--muted);font-size:13px}
+.spin{display:inline-block;width:15px;height:15px;border:2px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media(max-width:768px){
+  .sidebar{width:0;overflow:hidden}
+  .main{margin-left:0}
+  .stat-grid,.two-col,.three-col{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <h2>JanSetu Admin Portal</h2>
+    <p>Surat Municipal Corporation — Supervisor / Admin Login</p>
+    <div class="lf"><label>Mobile Number</label><input type="tel" id="lm" placeholder="9000000000" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+    <div class="lf"><label>Password</label><input type="password" id="lp" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+    <button class="btn-login" onclick="doLogin()">Login as Admin</button>
+    <div id="login-err"></div>
+    <p style="font-size:11px;color:var(--muted);margin-top:14px;text-align:center">Default Admin: <strong>9000000000</strong> / <strong>admin@smc123</strong></p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-logo"><h2>JanSetu</h2><p>SMC Admin Portal</p></div>
+    <div class="sb-user">
+      <div class="avatar" id="av">A</div>
+      <div class="sb-user-info"><p id="u-name">Admin</p><span>Administrator</span></div>
+    </div>
+    <div class="sb-nav">
+      <div class="nav-section">Overview</div>
+      <div class="nav-item active" onclick="nav('overview',this)"><span class="ni">📊</span> Overview</div>
+      <div class="nav-item" onclick="nav('complaints',this)"><span class="ni">📋</span> All Complaints</div>
+      <div class="nav-item" onclick="nav('sla',this)"><span class="ni">⏱</span> SLA Monitor <span class="nav-badge" id="nb-sla">0</span></div>
+      <div class="nav-section">Management</div>
+      <div class="nav-item" onclick="nav('departments',this)"><span class="ni">🏛️</span> Dept. Performance</div>
+      <div class="nav-item" onclick="nav('officers',this)"><span class="ni">👤</span> Officers</div>
+      <div class="nav-item" onclick="nav('assign',this)"><span class="ni">🔀</span> Assign Complaints</div>
+      <div class="nav-section">Settings</div>
+      <div class="nav-item" onclick="nav('users',this)"><span class="ni">➕</span> Create User</div>
+    </div>
+    <div class="sb-foot"><button class="btn-logout" onclick="doLogout()">Logout</button></div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <h1 id="page-title">Overview</h1>
+      <div class="topbar-right">
+        <div class="breach-badge" id="breach-badge" onclick="nav('sla',document.querySelectorAll('.nav-item')[2])">⚠️ <span id="bc">0</span> SLA Breached</div>
+        <button class="btn-topbar" onclick="triggerSLACheck()">⚡ Check SLA</button>
+        <button class="btn-topbar" onclick="refreshAll()">↻ Refresh</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ── OVERVIEW ── -->
+      <div class="section active" id="s-overview">
+        <div class="stat-grid" id="stat-grid">
+          <div class="stat-card"><div class="stat-icon" style="background:#e8f0fc">📋</div><div><div class="stat-num" id="st-total">—</div><div class="stat-lbl">Total Complaints</div><div class="stat-chg up" id="st-total-sub"></div></div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:#e8f7f0">✅</div><div><div class="stat-num" id="st-resolved">—</div><div class="stat-lbl">Resolved</div><div class="stat-chg up" id="st-res-rate"></div></div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:#fff3e0">🔧</div><div><div class="stat-num" id="st-inprog">—</div><div class="stat-lbl">In Progress</div><div class="stat-chg" id="st-ip-sub"></div></div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:#fdf0ee">⚠️</div><div><div class="stat-num" id="st-breach">—</div><div class="stat-lbl">SLA Breached</div><div class="stat-chg dn" id="st-br-sub"></div></div></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card"><div class="ch"><h3>By Category</h3></div><div class="cb"><div class="bar-chart" id="bc-cat"></div></div></div>
+          <div class="card"><div class="ch"><h3>By Zone</h3></div><div class="cb"><div class="bar-chart" id="bc-zone"></div></div></div>
+        </div>
+        <div class="two-col">
+          <div class="card"><div class="ch"><h3>Severity Breakdown</h3></div><div class="cb"><div class="bar-chart" id="bc-sev"></div></div></div>
+          <div class="card"><div class="ch"><h3>Status Pipeline</h3></div><div class="cb"><div class="bar-chart" id="bc-status"></div></div></div>
+        </div>
+
+        <div class="card">
+          <div class="ch"><h3>Recent Complaints</h3><div style="margin-left:auto"><button class="btn btn-blue" onclick="nav('complaints',document.querySelectorAll('.nav-item')[1])">View All</button></div></div>
+          <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>ID</th><th>Title</th><th>Location</th><th>Category</th><th>Severity</th><th>Status</th><th>Submitted</th><th></th></tr></thead><tbody id="ov-recent"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- ── ALL COMPLAINTS ── -->
+      <div class="section" id="s-complaints">
+        <div class="filter-row">
+          <select id="cf-status" onchange="loadAllComplaints()"><option value="">All Statuses</option><option value="submitted">Submitted</option><option value="verified">Verified</option><option value="classified">Classified</option><option value="assigned">Assigned</option><option value="in_progress">In Progress</option><option value="resolved">Resolved</option><option value="closed">Closed</option></select>
+          <select id="cf-severity" onchange="loadAllComplaints()"><option value="">All Severities</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select>
+          <select id="cf-category" onchange="loadAllComplaints()"><option value="">All Categories</option><option value="roads">Roads</option><option value="water">Water</option><option value="sanitation">Sanitation</option><option value="electricity">Electricity</option><option value="safety">Safety</option><option value="drainage">Drainage</option><option value="parks">Parks</option><option value="building">Building</option><option value="health">Health</option><option value="transport">Transport</option></select>
+          <input type="text" id="cf-ward" placeholder="Zone / ward…" style="width:160px"/>
+          <button class="btn btn-blue" onclick="loadAllComplaints()">Search</button>
+          <button class="btn btn-outline" onclick="clearCF()">Clear</button>
+        </div>
+        <div class="card">
+          <div class="ch"><h3>All Complaints</h3><span id="all-total" style="font-size:12px;color:var(--muted)"></span></div>
+          <div style="overflow-x:auto">
+            <table class="tbl">
+              <thead><tr><th>ID</th><th>Title</th><th>Citizen</th><th>Location</th><th>Category</th><th>Severity</th><th>Status</th><th>SLA</th><th>Officer</th><th></th></tr></thead>
+              <tbody id="all-tbody"></tbody>
+            </table>
+          </div>
+          <div class="pag"><button id="ap-prev" onclick="acPage(-1)" disabled>← Prev</button><span id="ap-info">Page 1</span><button id="ap-next" onclick="acPage(1)">Next →</button></div>
+        </div>
+      </div>
+
+      <!-- ── SLA MONITOR ── -->
+      <div class="section" id="s-sla">
+        <div class="notice"><strong>⏱ SLA Monitor</strong> — Complaints that have exceeded their resolution deadline are shown below. Use "Check SLA" to scan for new breaches. Breached complaints are auto-escalated in the lifecycle log.</div>
+        <div class="stat-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="stat-card"><div class="stat-icon" style="background:#fdf0ee">🔴</div><div><div class="stat-num" id="sla-crit">—</div><div class="stat-lbl">Critical Breached</div></div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:#fef3ea">🟠</div><div><div class="stat-num" id="sla-high">—</div><div class="stat-lbl">High Breached</div></div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:#fefae6">🟡</div><div><div class="stat-num" id="sla-med">—</div><div class="stat-lbl">Medium Breached</div></div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:#ecf8f2">🟢</div><div><div class="stat-num" id="sla-low">—</div><div class="stat-lbl">Low Breached</div></div></div>
+        </div>
+        <div class="card">
+          <div class="ch"><h3>Breached Complaints</h3><div style="margin-left:auto"><button class="btn btn-warn" onclick="triggerSLACheck()">⚡ Run SLA Check</button></div></div>
+          <div style="overflow-x:auto">
+            <table class="tbl">
+              <thead><tr><th>ID</th><th>Title</th><th>Department</th><th>Severity</th><th>Deadline</th><th>Status</th><th>Assigned Officer</th><th></th></tr></thead>
+              <tbody id="sla-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── DEPT PERFORMANCE ── -->
+      <div class="section" id="s-departments">
+        <div class="card">
+          <div class="ch"><h3>Department Performance</h3></div>
+          <div style="overflow-x:auto">
+            <table class="tbl">
+              <thead><tr><th>Department</th><th>Total</th><th>Resolved</th><th>Resolution Rate</th><th>SLA Breached</th><th>Performance</th></tr></thead>
+              <tbody id="dept-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── OFFICERS ── -->
+      <div class="section" id="s-officers">
+        <div class="card">
+          <div class="ch"><h3>Officer Workload</h3><div style="margin-left:auto"><button class="btn btn-blue" onclick="openCreateUser()">+ Add Officer</button></div></div>
+          <div style="overflow-x:auto">
+            <table class="tbl">
+              <thead><tr><th>Name</th><th>Department</th><th>Zone</th><th>Total Assigned</th><th>Open</th><th>Resolved</th><th>Workload</th></tr></thead>
+              <tbody id="off-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ASSIGN COMPLAINTS ── -->
+      <div class="section" id="s-assign">
+        <div class="notice"><strong>🔀 Assign Complaints</strong> — Complaints in 'classified' or 'submitted' status without an officer are shown here. Select a complaint and assign to an officer.</div>
+        <div class="card">
+          <div class="ch"><h3>Unassigned Complaints</h3></div>
+          <div style="overflow-x:auto">
+            <table class="tbl">
+              <thead><tr><th>ID</th><th>Title</th><th>Category</th><th>Department</th><th>Severity</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="assign-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CREATE USER ── -->
+      <div class="section" id="s-users">
+        <div class="card" style="max-width:520px">
+          <div class="ch"><h3>Create Officer / Admin Account</h3></div>
+          <div class="cb">
+            <div class="modal-field"><label>Full Name *</label><input type="text" id="nu-name" placeholder="Officer Name"/></div>
+            <div class="modal-field"><label>Mobile Number *</label><input type="tel" id="nu-mobile" placeholder="91XXXXXXXXXX"/></div>
+            <div class="modal-field"><label>Email</label><input type="email" id="nu-email" placeholder="officer@suratmunicipal.gov.in"/></div>
+            <div class="modal-field"><label>Password *</label><input type="password" id="nu-pass" placeholder="Min 8 characters"/></div>
+            <div class="modal-field">
+              <label>Role *</label>
+              <select id="nu-role">
+                <option value="officer">Officer</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <div class="modal-field">
+              <label>Department</label>
+              <select id="nu-dept">
+                <option value="">-- Select Department --</option>
+                <option>PWD — Roads & Footpaths Department</option>
+                <option>Water Works Department</option>
+                <option>Solid Waste Management Department</option>
+                <option>Street Lighting & Electrical Department</option>
+                <option>Encroachment & Public Safety Wing</option>
+                <option>Drainage & Stormwater Department</option>
+                <option>Parks & Gardens Department</option>
+                <option>Town Planning & Building Regulation</option>
+                <option>Public Health & Vector Control Department</option>
+                <option>Surat BRTS & City Transport</option>
+              </select>
+            </div>
+            <div class="modal-field">
+              <label>Zone</label>
+              <select id="nu-zone">
+                <option value="">-- Select Zone --</option>
+                <option>Central Zone</option>
+                <option>East Zone</option>
+                <option>West Zone</option>
+                <option>North Zone</option>
+                <option>South Zone</option>
+                <option>South-West Zone</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:8px">
+              <button class="btn btn-blue" onclick="createUser()">Create Account</button>
+              <button class="btn btn-outline" onclick="clearUserForm()">Clear</button>
+            </div>
+            <div id="user-result" style="margin-top:12px;font-size:13px"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:0">
+          <div class="ch"><h3>Existing Officers & Admins</h3></div>
+          <div style="overflow-x:auto">
+            <table class="tbl">
+              <thead><tr><th>Name</th><th>Mobile</th><th>Role</th><th>Department</th><th>Zone</th><th>Status</th></tr></thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ASSIGN MODAL -->
+<div id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <h3>Assign Complaint</h3>
+    <div style="margin-bottom:14px;font-size:13px;color:var(--muted)" id="modal-complaint-info"></div>
+    <div class="modal-field">
+      <label>Select Officer *</label>
+      <select id="modal-officer"></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-blue" onclick="doAssign()">Assign</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API='http://localhost:8000';
+let TOKEN=null,USER=null;
+let acCurrentPage=0;
+const PAGE=20;
+let assignComplaintId=null;
+
+/* ══ AUTH ════════════════════════════════════════════════════ */
+async function doLogin(){
+  const m=document.getElementById('lm').value.trim();
+  const p=document.getElementById('lp').value.trim();
+  const err=document.getElementById('login-err');
+  err.style.display='none';
+  if(!m||!p){err.textContent='Enter mobile and password';err.style.display='block';return;}
+  try{
+    const fd=new FormData();fd.append('username',m);fd.append('password',p);
+    const res=await fetch(`${API}/api/auth/login`,{method:'POST',body:fd});
+    const d=await res.json();
+    if(!res.ok){err.textContent=d.detail||'Login failed';err.style.display='block';return;}
+    if(d.user.role!=='admin'){err.textContent='Admin access required';err.style.display='block';return;}
+    TOKEN=d.access_token;USER=d.user;
+    initApp();
+  }catch(e){err.textContent='Cannot reach server. Is backend running on port 8000?';err.style.display='block';}
+}
+function doLogout(){TOKEN=null;USER=null;document.getElementById('app').style.display='none';document.getElementById('login-screen').style.display='flex';}
+function initApp(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('u-name').textContent=USER.name;
+  document.getElementById('av').textContent=USER.name[0].toUpperCase();
+  refreshAll();
+}
+async function api(path,opts={}){
+  const res=await fetch(`${API}${path}`,{...opts,headers:{...opts.headers,'Authorization':`Bearer ${TOKEN}`}});
+  if(res.status===401){doLogout();return null;}
+  return res;
+}
+
+/* ══ NAV ═════════════════════════════════════════════════════ */
+function nav(name,el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('s-'+name).classList.add('active');
+  if(el)el.classList.add('active');
+  const t={overview:'Overview',complaints:'All Complaints',sla:'SLA Monitor',departments:'Department Performance',officers:'Officer Workload',assign:'Assign Complaints',users:'Create User'};
+  document.getElementById('page-title').textContent=t[name]||name;
+  if(name==='complaints')loadAllComplaints();
+  if(name==='sla')loadSLA();
+  if(name==='departments')loadDepts();
+  if(name==='officers')loadOfficers();
+  if(name==='assign')loadAssign();
+  if(name==='users'){loadUsersList();}
+}
+
+function refreshAll(){loadOverview();loadSLABadge();}
+
+/* ══ OVERVIEW ════════════════════════════════════════════════ */
+async function loadOverview(){
+  try{
+    const res=await api('/api/analytics/summary');
+    if(!res)return;
+    const d=await res.json();
+    document.getElementById('st-total').textContent=d.total||0;
+    document.getElementById('st-resolved').textContent=d.resolved||0;
+    document.getElementById('st-inprog').textContent=d.in_progress||0;
+    document.getElementById('st-breach').textContent=d.sla_breached||0;
+    document.getElementById('st-res-rate').textContent=`${d.resolution_rate_pct||0}% resolution rate`;
+    document.getElementById('st-br-sub').textContent=d.sla_breached>0?'Needs attention':'All within SLA';
+
+    renderBar('bc-cat',d.by_category,'#1a5fa8');
+    renderBar('bc-zone',d.by_zone,'#176b3e');
+    const sevColors={critical:'#b83228',high:'#c4600e',medium:'#9a7608',low:'#176b3e'};
+    renderBarColored('bc-sev',d.by_severity,sevColors);
+    renderBar('bc-status',d.by_status,'#0d3060');
+
+    if(d.sla_breached>0){
+      document.getElementById('bc').textContent=d.sla_breached;
+      document.getElementById('breach-badge').style.display='inline-flex';
+      document.getElementById('nb-sla').textContent=d.sla_breached;
+    }
+  }catch(e){console.warn('Overview load failed',e);}
+
+  // Recent
+  try{
+    const res=await api('/api/complaints/?limit=10');
+    if(!res)return;
+    const d=await res.json();
+    const tb=document.getElementById('ov-recent');
+    if(!d.complaints.length){tb.innerHTML='<tr><td colspan="8" class="loading">No complaints yet.</td></tr>';return;}
+    tb.innerHTML=d.complaints.map(c=>`<tr class="${c.sla_breached?'flagged':''}">
+      <td style="font-family:monospace;font-size:11px;color:var(--blue-lt)">${c.complaint_number}</td>
+      <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.title}</td>
+      <td style="font-size:11px">${c.location_name||'—'}</td>
+      <td style="font-size:11px">${cap(c.category)}</td>
+      <td><span class="sev-dot ${c.severity}"></span>${cap(c.severity)}</td>
+      <td><span class="status-badge status-${c.status}">${c.status.replace('_',' ')}</span></td>
+      <td style="font-size:11px;color:var(--muted)">${fmtDate(c.submitted_at)}</td>
+      <td><button class="btn btn-blue" style="padding:4px 10px;font-size:11px" onclick="quickAssign('${c.id}','${c.title}','${c.department||''}')">Assign</button></td>
+    </tr>`).join('');
+  }catch(e){}
+}
+
+async function loadSLABadge(){
+  try{
+    const res=await api('/api/analytics/summary');
+    if(!res)return;
+    const d=await res.json();
+    if(d.sla_breached>0){
+      document.getElementById('bc').textContent=d.sla_breached;
+      document.getElementById('nb-sla').textContent=d.sla_breached;
+      document.getElementById('breach-badge').style.display='inline-flex';
+    }
+  }catch(e){}
+}
+
+/* ══ ALL COMPLAINTS ══════════════════════════════════════════ */
+async function loadAllComplaints(){
+  const status=document.getElementById('cf-status').value;
+  const sev=document.getElementById('cf-severity').value;
+  const cat=document.getElementById('cf-category').value;
+  const ward=document.getElementById('cf-ward').value.trim();
+  const off=acCurrentPage*PAGE;
+  let url=`/api/complaints/?limit=${PAGE}&offset=${off}`;
+  if(status)url+=`&status=${status}`;if(sev)url+=`&severity=${sev}`;
+  if(cat)url+=`&category=${cat}`;if(ward)url+=`&ward=${encodeURIComponent(ward)}`;
+
+  document.getElementById('all-tbody').innerHTML='<tr><td colspan="10" class="loading"><span class="spin"></span>Loading…</td></tr>';
+  try{
+    const res=await api(url);if(!res)return;
+    const d=await res.json();
+    document.getElementById('all-total').textContent=`${d.total} complaint${d.total!==1?'s':''}`;
+    document.getElementById('ap-prev').disabled=acCurrentPage===0;
+    document.getElementById('ap-next').disabled=off+PAGE>=d.total;
+    document.getElementById('ap-info').textContent=`Page ${acCurrentPage+1}`;
+    const tb=document.getElementById('all-tbody');
+    if(!d.complaints.length){tb.innerHTML='<tr><td colspan="10" class="loading">No complaints found.</td></tr>';return;}
+    tb.innerHTML=d.complaints.map(c=>`<tr class="${c.sla_breached?'flagged':''}">
+      <td style="font-family:monospace;font-size:11px;color:var(--blue-lt)">${c.complaint_number}</td>
+      <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.title}</td>
+      <td style="font-size:11px">${c.citizen_name}</td>
+      <td style="font-size:11px">${c.location_name||'—'}</td>
+      <td style="font-size:11px">${cap(c.category)}</td>
+      <td><span class="sev-dot ${c.severity}"></span>${cap(c.severity)}</td>
+      <td><span class="status-badge status-${c.status}">${c.status.replace('_',' ')}</span></td>
+      <td style="font-size:11px;color:${c.sla_breached?'var(--red)':'var(--muted)'}">${c.sla_breached?'⚠ Breached':fmtDeadline(c.sla_deadline)}</td>
+      <td style="font-size:11px">${c.assigned_officer_id?'Assigned':'—'}</td>
+      <td style="display:flex;gap:4px">
+        <button class="btn btn-blue" style="padding:4px 8px;font-size:11px" onclick="quickAssign('${c.id}','${esc(c.title)}','${esc(c.department||'')}')">Assign</button>
+        <button class="btn btn-outline" style="padding:4px 8px;font-size:11px" onclick="closeComplaint('${c.id}')">Close</button>
+      </td>
+    </tr>`).join('');
+  }catch(e){document.getElementById('all-tbody').innerHTML='<tr><td colspan="10" class="loading">Error loading.</td></tr>';}
+}
+function acPage(d){acCurrentPage=Math.max(0,acCurrentPage+d);loadAllComplaints();}
+function clearCF(){['cf-status','cf-severity','cf-category'].forEach(id=>document.getElementById(id).value='');document.getElementById('cf-ward').value='';acCurrentPage=0;loadAllComplaints();}
+
+/* ══ SLA MONITOR ══════════════════════════════════════════════ */
+async function loadSLA(){
+  try{
+    const res=await api('/api/complaints/?sla_breached=true&limit=100');
+    if(!res)return;
+    const d=await res.json();
+    const items=d.complaints||[];
+    const bySev={critical:0,high:0,medium:0,low:0};
+    items.forEach(c=>{if(bySev[c.severity]!==undefined)bySev[c.severity]++;});
+    document.getElementById('sla-crit').textContent=bySev.critical;
+    document.getElementById('sla-high').textContent=bySev.high;
+    document.getElementById('sla-med').textContent=bySev.medium;
+    document.getElementById('sla-low').textContent=bySev.low;
+
+    const tb=document.getElementById('sla-tbody');
+    if(!items.length){tb.innerHTML='<tr><td colspan="8" class="loading">✅ No SLA breaches! All complaints within deadline.</td></tr>';return;}
+    tb.innerHTML=items.map(c=>`<tr>
+      <td style="font-family:monospace;font-size:11px;color:var(--blue-lt)">${c.complaint_number}</td>
+      <td>${c.title}</td>
+      <td style="font-size:11px">${c.citizen_ward}</td>
+      <td><span class="sev-dot ${c.severity}"></span>${cap(c.severity)}</td>
+      <td style="color:var(--red);font-size:11px">${fmtDate(c.sla_deadline)} (Overdue)</td>
+      <td><span class="status-badge status-${c.status}">${c.status.replace('_',' ')}</span></td>
+      <td style="font-size:11px">${c.assigned_officer_id?'Assigned':'Unassigned'}</td>
+      <td><button class="btn btn-blue" style="padding:4px 8px;font-size:11px" onclick="quickAssign('${c.id}','${esc(c.title)}','${esc(c.citizen_ward||'')}')">Assign</button></td>
+    </tr>`).join('');
+  }catch(e){}
+}
+
+async function triggerSLACheck(){
+  try{
+    const res=await api('/api/analytics/check-sla',{method:'POST'});
+    if(!res)return;
+    const d=await res.json();
+    showToast(`SLA check done — ${d.newly_breached} newly breached`,'success');
+    loadSLA();loadSLABadge();
+  }catch(e){showToast('SLA check failed','error');}
+}
+
+/* ══ DEPT PERFORMANCE ════════════════════════════════════════ */
+async function loadDepts(){
+  try{
+    const res=await api('/api/analytics/departments');if(!res)return;
+    const items=await res.json();
+    const tb=document.getElementById('dept-tbody');
+    if(!items.length){tb.innerHTML='<tr><td colspan="6" class="loading">No data yet.</td></tr>';return;}
+    tb.innerHTML=items.map(d=>{
+      const rate=d.resolution_rate||0;
+      const col=rate>=80?'var(--green)':rate>=50?'var(--yellow)':'var(--red)';
+      return`<tr>
+        <td style="font-size:12px">${d.department||'—'}</td>
+        <td><strong>${d.total}</strong></td>
+        <td>${d.resolved}</td>
+        <td><strong style="color:${col}">${rate}%</strong></td>
+        <td style="color:${d.breached>0?'var(--red)':'var(--green)'}">${d.breached}</td>
+        <td style="min-width:120px"><div class="prog-bar"><div class="prog-fill" style="width:${rate}%;background:${col}"></div></div></td>
+      </tr>`;
+    }).join('');
+  }catch(e){}
+}
+
+/* ══ OFFICERS ════════════════════════════════════════════════ */
+async function loadOfficers(){
+  try{
+    const res=await api('/api/analytics/officers');if(!res)return;
+    const items=await res.json();
+    const tb=document.getElementById('off-tbody');
+    if(!items.length){tb.innerHTML='<tr><td colspan="7" class="loading">No officers found.</td></tr>';return;}
+    tb.innerHTML=items.map(o=>{
+      const pct=o.total_assigned?Math.round(o.resolved/o.total_assigned*100):0;
+      return`<tr>
+        <td><strong>${o.name}</strong></td>
+        <td style="font-size:11px">${o.department||'—'}</td>
+        <td style="font-size:11px">${o.zone||'—'}</td>
+        <td>${o.total_assigned}</td>
+        <td style="color:var(--orange)">${o.open}</td>
+        <td style="color:var(--green)">${o.resolved}</td>
+        <td style="min-width:100px"><div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:var(--blue)"></div></div><span style="font-size:11px;color:var(--muted)">${pct}%</span></td>
+      </tr>`;
+    }).join('');
+  }catch(e){}
+}
+
+/* ══ ASSIGN ══════════════════════════════════════════════════ */
+async function loadAssign(){
+  try{
+    const res=await api('/api/complaints/?status=classified&limit=100');if(!res)return;
+    const d=await res.json();
+    // also get submitted unassigned
+    const res2=await api('/api/complaints/?status=submitted&limit=100');
+    const d2=res2?await res2.json():{complaints:[]};
+    const items=[...(d.complaints||[]),...(d2.complaints||[])].filter(c=>!c.assigned_officer_id);
+    const tb=document.getElementById('assign-tbody');
+    if(!items.length){tb.innerHTML='<tr><td colspan="7" class="loading">✅ All complaints are assigned.</td></tr>';return;}
+    tb.innerHTML=items.map(c=>`<tr>
+      <td style="font-family:monospace;font-size:11px;color:var(--blue-lt)">${c.complaint_number}</td>
+      <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.title}</td>
+      <td>${cap(c.category)}</td>
+      <td style="font-size:11px">${c.citizen_ward||'—'}</td>
+      <td><span class="sev-dot ${c.severity}"></span>${cap(c.severity)}</td>
+      <td><span class="status-badge status-${c.status}">${c.status.replace('_',' ')}</span></td>
+      <td><button class="btn btn-blue" onclick="quickAssign('${c.id}','${esc(c.title)}','${esc(c.citizen_ward||'')}')">Assign Officer</button></td>
+    </tr>`).join('');
+  }catch(e){}
+}
+
+/* ══ ASSIGN MODAL ════════════════════════════════════════════ */
+async function quickAssign(id,title,dept){
+  assignComplaintId=id;
+  document.getElementById('modal-complaint-info').textContent=`Complaint: ${title}`;
+  const sel=document.getElementById('modal-officer');
+  sel.innerHTML='<option value="">Loading officers…</option>';
+  document.getElementById('modal-overlay').classList.add('open');
+  try{
+    const res=await api('/api/auth/users');if(!res)return;
+    const officers=await res.json();
+    sel.innerHTML=officers.map(o=>`<option value="${o.id}">${o.name} — ${o.department||o.zone||'All'}</option>`).join('');
+  }catch(e){sel.innerHTML='<option value="">Error loading officers</option>';}
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');assignComplaintId=null;}
+async function doAssign(){
+  const officerId=document.getElementById('modal-officer').value;
+  if(!officerId||!assignComplaintId)return;
+  try{
+    const res=await api(`/api/complaints/${assignComplaintId}/assign`,{
+      method:'PATCH',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({officer_id:officerId}),
+    });
+    const d=await res.json();
+    if(res&&res.ok){showToast(`Assigned to ${d.assigned_to}`,'success');closeModal();refreshAll();}
+    else showToast(d.detail||'Assignment failed','error');
+  }catch(e){showToast('Error','error');}
+}
+
+async function closeComplaint(id){
+  if(!confirm('Close this complaint?'))return;
+  try{
+    const res=await api(`/api/complaints/${id}/close`,{method:'PATCH'});
+    if(res&&res.ok){showToast('Complaint closed','success');loadAllComplaints();}
+    else showToast('Failed to close','error');
+  }catch(e){showToast('Error','error');}
+}
+
+/* ══ CREATE USER ══════════════════════════════════════════════ */
+async function createUser(){
+  const name=document.getElementById('nu-name').value.trim();
+  const mobile=document.getElementById('nu-mobile').value.trim();
+  const email=document.getElementById('nu-email').value.trim();
+  const pass=document.getElementById('nu-pass').value.trim();
+  const role=document.getElementById('nu-role').value;
+  const dept=document.getElementById('nu-dept').value;
+  const zone=document.getElementById('nu-zone').value;
+  const res_el=document.getElementById('user-result');
+  if(!name||!mobile||!pass){res_el.textContent='Name, mobile and password are required.';res_el.style.color='var(--red)';return;}
+  try{
+    const res=await api('/api/auth/users',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name,mobile,email:email||null,password:pass,role,department:dept||null,zone:zone||null}),
+    });
+    const d=await res.json();
+    if(res&&res.ok){
+      res_el.textContent=`✅ ${d.role} account created for ${d.name} (mobile: ${d.mobile})`;
+      res_el.style.color='var(--green)';
+      clearUserForm();loadUsersList();
+    }else{res_el.textContent=d.detail||'Creation failed';res_el.style.color='var(--red)';}
+  }catch(e){res_el.textContent='Error creating user';res_el.style.color='var(--red)';}
+}
+function clearUserForm(){['nu-name','nu-mobile','nu-email','nu-pass'].forEach(id=>document.getElementById(id).value='');document.getElementById('nu-role').value='officer';document.getElementById('nu-dept').value='';document.getElementById('nu-zone').value='';document.getElementById('user-result').textContent='';}
+
+async function loadUsersList(){
+  try{
+    const res=await api('/api/auth/users');if(!res)return;
+    const users=await res.json();
+    const tb=document.getElementById('users-tbody');
+    if(!users.length){tb.innerHTML='<tr><td colspan="6" class="loading">No officers yet.</td></tr>';return;}
+    tb.innerHTML=users.map(u=>`<tr>
+      <td><strong>${u.name}</strong></td>
+      <td style="font-family:monospace;font-size:11px">${u.mobile}</td>
+      <td><span class="status-badge ${u.role==='admin'?'status-in_progress':'status-classified'}">${u.role}</span></td>
+      <td style="font-size:11px">${u.department||'—'}</td>
+      <td style="font-size:11px">${u.zone||'—'}</td>
+      <td><span style="color:${u.is_active?'var(--green)':'var(--red)'}">● ${u.is_active?'Active':'Inactive'}</span></td>
+    </tr>`).join('');
+  }catch(e){}
+}
+
+/* ══ CHART UTILS ═════════════════════════════════════════════ */
+function renderBar(id,data,color){
+  if(!data||!Object.keys(data).length){document.getElementById(id).innerHTML='<div style="color:var(--muted);font-size:12px">No data yet.</div>';return;}
+  const vals=Object.entries(data);
+  const mx=Math.max(...vals.map(([,v])=>Number(v)||0));
+  document.getElementById(id).innerHTML=vals.map(([k,v])=>`
+    <div class="bar-row">
+      <div class="bar-lbl">${k}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${mx?Math.round(Number(v)/mx*100):0}%;background:${color}"></div></div>
+      <div class="bar-val">${v}</div>
+    </div>`).join('');
+}
+function renderBarColored(id,data,colors){
+  if(!data||!Object.keys(data).length){document.getElementById(id).innerHTML='<div style="color:var(--muted);font-size:12px">No data yet.</div>';return;}
+  const vals=Object.entries(data);
+  const mx=Math.max(...vals.map(([,v])=>Number(v)||0));
+  document.getElementById(id).innerHTML=vals.map(([k,v])=>`
+    <div class="bar-row">
+      <div class="bar-lbl">${cap(k)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${mx?Math.round(Number(v)/mx*100):0}%;background:${colors[k.toLowerCase()]||'#1a5fa8'}"></div></div>
+      <div class="bar-val">${v}</div>
+    </div>`).join('');
+}
+
+/* ══ UTILS ═══════════════════════════════════════════════════ */
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1).replace(/_/g,' '):'—';}
+function esc(s){return(s||'').replace(/'/g,"\\'");}
+function fmtDate(dt){if(!dt)return'—';return new Date(dt).toLocaleString('en-IN',{dateStyle:'short',timeStyle:'short'});}
+function fmtDeadline(dt){
+  if(!dt)return'—';
+  const diff=new Date(dt)-new Date();
+  if(diff<0)return'Overdue';
+  const h=Math.floor(diff/3600000);
+  return h<24?h+'h left':Math.floor(h/24)+'d left';
+}
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='show '+(type||'');
+  setTimeout(()=>t.className='',3500);
+}
+</script>
+</body>
+</html>
